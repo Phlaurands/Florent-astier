@@ -88,6 +88,55 @@ export function initHero() {
    * Le rendu, lui, s'adapte : tant que la vidéo n'est pas prête, c'est le
    * poster qui recule ; dès qu'elle l'est, c'est elle qu'on parcourt.
    */
+  /**
+   * Pilote de recherche vidéo.
+   *
+   * Écrire `currentTime` à chaque frame de défilement paraît naturel et
+   * fonctionne sur desktop, où un décodeur avale une recherche en quelques
+   * millisecondes. Sur mobile c'est faux : une recherche coûte bien plus qu'un
+   * intervalle de frame, les demandes s'empilent, et le navigateur rend une
+   * image sur cinq. D'où le hachage, alors même que le fichier est déjà chargé.
+   *
+   * Deux corrections, sans changer un octet de vidéo :
+   *
+   * 1. Une seule recherche en vol à la fois. Les positions demandées pendant
+   *    ce temps ne sont pas mises en file, elles écrasent la précédente : à
+   *    l'arrivée, on repart vers la dernière connue. Vingt demandes en retard
+   *    deviennent une seule recherche vers la bonne image.
+   * 2. Alignement sur la grille d'images. À 24 i/s, un défilement à 60 Hz
+   *    demande deux fois plus de positions qu'il n'existe d'images : plus de
+   *    la moitié des recherches visaient l'image déjà affichée.
+   */
+  const FPS = 24;
+  let cible = 0;
+  let enVol = false;
+
+  const lancer = () => {
+    if (!video) return;
+    enVol = true;
+    video.currentTime = cible;
+  };
+
+  const viser = (temps: number) => {
+    if (!video) return;
+    const aligne = Math.round(temps * FPS) / FPS;
+    if (aligne === cible) return;
+    cible = aligne;
+
+    // `seeking` fait foi : si le navigateur a abandonné une recherche sans
+    // émettre `seeked`, on ne resterait pas bloqué à attendre l'événement.
+    if (enVol && video.seeking) return;
+    lancer();
+  };
+
+  if (video) {
+    video.addEventListener('seeked', () => {
+      enVol = false;
+      // Le défilement a continué pendant la recherche : on rattrape, une fois.
+      if (Math.abs(video.currentTime - cible) > 0.5 / FPS) lancer();
+    });
+  }
+
   const etat = { avancement: 0 };
 
   timeline.to(
@@ -98,7 +147,7 @@ export function initHero() {
       duration: 1,
       onUpdate: () => {
         if (videoPrete && video) {
-          video.currentTime = etat.avancement * video.duration;
+          viser(etat.avancement * video.duration);
         } else if (posterAnime) {
           gsap.set(visual, { scale: 1.35 - 0.35 * etat.avancement });
         }
@@ -159,7 +208,7 @@ export function initHero() {
 
         // Le poster n'a pas été mis à l'échelle : la vidéo se substitue à lui
         // dans le même cadrage, sans saut.
-        video.currentTime = etat.avancement * video.duration;
+        viser(etat.avancement * video.duration);
 
         // Transition CSS plutôt qu'un tween GSAP : le ticker de GSAP est
         // suspendu quand l'onglet passe en arrière-plan, et la vidéo resterait

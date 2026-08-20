@@ -41,7 +41,18 @@ const hasVideo = Boolean(src?.mp4 || src?.webm || srcMobile?.mp4);
 const hasPoster = Boolean(poster);
 ---
 
-<div class="absolute inset-0 overflow-hidden" data-hero-stage>
+<!--
+  Le décor tient la hauteur maximale du viewport, pas celle du conteneur.
+
+  Le conteneur collant est en `svh`, la hauteur du viewport quand la barre du
+  navigateur est déployée : c'est la bonne référence pour placer du texte, qui
+  reste ainsi toujours lisible. Mais sur mobile la barre se rétracte au
+  défilement et le viewport visible atteint `lvh` : le décor s'arrêtait alors
+  avant le bas de l'écran, laissant voir une bande de fond entre la fin du
+  fondu et la section suivante. L'image, le voile et le fondu couvrent donc
+  `lvh`, pendant que le contenu reste cadré sur `svh`.
+-->
+<div class="absolute inset-x-0 top-0 h-lvh overflow-hidden" data-hero-stage>
   <!--
     Le visuel déborde volontairement du cadre : le dézoom part de scale(1.35)
     pour revenir à 1, sans jamais laisser apparaître de bord.

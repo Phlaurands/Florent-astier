@@ -17,7 +17,12 @@ import { site, lienContact } from '../config/site';
   où la molette avale la distance plus vite.
 -->
 <section class="relative h-[190vh] md:h-[210vh]" data-hero aria-labelledby="hero-titre">
-  <div class="sticky top-0 h-svh overflow-hidden">
+  <!--
+    Pas d'`overflow-hidden` ici : le décor déborde volontairement jusqu'à
+    `lvh` pour couvrir l'écran barre du navigateur rétractée. C'est lui qui
+    porte son propre rognage.
+  -->
+  <div class="sticky top-0 h-svh">
     <HeroVideo
       src={{ mp4: '/media/hero.mp4' }}
       srcMobile={{ mp4: '/media/hero-mobile.mp4' }}
