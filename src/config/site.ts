@@ -74,19 +74,23 @@ export const site = {
     region: 'Gard',
     regionCode: 'FR-30',
     country: 'FR',
+    /**
+     * Classées par éloignement depuis Saint-Mamert, la plus proche d'abord.
+     * L'ordre est signifiant : la section Zone en tire la hiérarchie
+     * typographique, et Experience reprend les trois premières dans son texte.
+     */
     served: [
       'Nîmes',
-      'Alès',
+      'Sommières',
       'Uzès',
-      'Bagnols-sur-Cèze',
-      'Beaucaire',
+      'Alès',
+      'Marguerittes',
       'Vauvert',
       'Saint-Gilles',
-      'Sommières',
+      'Beaucaire',
       'Le Vigan',
+      'Bagnols-sur-Cèze',
       'Pont-Saint-Esprit',
-      'Villeneuve-lès-Avignon',
-      'Marguerittes',
     ],
   },
 

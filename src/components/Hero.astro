@@ -9,7 +9,14 @@ import { site, lienContact } from '../config/site';
  */
 ---
 
-<section class="relative h-[280vh]" data-hero aria-labelledby="hero-titre">
+<!--
+  Hauteur = durée de la séquence. 280vh demandaient près de deux écrans de
+  défilement avant d'atteindre la section suivante : trop long, surtout au
+  doigt, où chaque geste couvre moins de distance qu'un cran de molette.
+  On descend à un écran de défilement (mobile) et un peu plus sur desktop,
+  où la molette avale la distance plus vite.
+-->
+<section class="relative h-[190vh] md:h-[210vh]" data-hero aria-labelledby="hero-titre">
   <div class="sticky top-0 h-svh overflow-hidden">
     <HeroVideo
       src={{ mp4: '/media/hero.mp4' }}

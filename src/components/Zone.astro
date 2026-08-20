@@ -9,16 +9,46 @@ import { site } from '../config/site';
  * pas une image de carte. Le rendu typographique tient lieu de visuel, sans
  * dépendre d'un fichier ni coûter un octet de plus.
  *
- * Les tailles varient pour donner du relief. Elles ne signifient rien : ce
- * n'est pas une hiérarchie de villes, juste une composition.
+ * La mise en avant suit la proximité, l'ordre d'affichage non. Les communes
+ * les plus proches sont les plus grosses et les seules en crème pleine, mais
+ * elles sont dispersées dans la liste : une liste rangée du plus près au plus
+ * loin se lirait comme un classement, ce qui n'est pas le propos.
  */
 
-const TAILLES = [
-  'text-4xl md:text-6xl',
-  'text-2xl md:text-4xl',
-  'text-3xl md:text-5xl',
-  'text-xl md:text-3xl',
+/** Style par rang de proximité (index dans site.area.served, déjà trié). */
+const STYLES = [
+  'text-4xl md:text-7xl text-creme',
+  'text-4xl md:text-6xl text-creme',
+  'text-3xl md:text-6xl text-creme',
+  'text-3xl md:text-5xl text-creme',
+  'text-2xl md:text-4xl text-creme-500/60',
+  'text-2xl md:text-4xl text-creme-500/60',
+  'text-2xl md:text-4xl text-creme-500/60',
+  'text-xl md:text-3xl text-creme-500/60',
+  'text-xl md:text-3xl text-creme-500/60',
+  'text-lg md:text-2xl text-creme-500/60',
+  'text-lg md:text-2xl text-creme-500/60',
 ];
+
+/**
+ * Permutation d'affichage, écrite à la main plutôt que tirée au sort : un
+ * mélange aléatoire changerait à chaque build et pourrait accoler deux gros
+ * titres. Celle-ci disperse les quatre premières en positions 2, 4, 7 et 10.
+ */
+const ORDRE = [4, 0, 8, 2, 6, 10, 1, 5, 9, 3, 7];
+
+// Ajouter une commune sans compléter ORDRE la ferait disparaître de la page
+// sans rien casser : on préfère un build rouge à une omission silencieuse.
+if (ORDRE.length !== site.area.served.length) {
+  throw new Error(
+    `Zone : ORDRE couvre ${ORDRE.length} communes, site.area.served en compte ${site.area.served.length}.`
+  );
+}
+
+const communes = ORDRE.map((rang) => ({
+  nom: site.area.served[rang],
+  style: STYLES[Math.min(rang, STYLES.length - 1)],
+}));
 ---
 
 <section
@@ -31,16 +61,8 @@ const TAILLES = [
 
   <ul class="relative mt-10 flex flex-wrap items-baseline gap-x-8 gap-y-4 md:gap-x-12">
     {
-      site.area.served.map((commune, index) => (
-        <li
-          class:list={[
-            'font-display uppercase',
-            TAILLES[index % TAILLES.length],
-            index % 3 === 0 ? 'text-creme' : 'text-creme-500/60',
-          ]}
-        >
-          {commune}
-        </li>
+      communes.map(({ nom, style }) => (
+        <li class:list={['font-display uppercase', style]}>{nom}</li>
       ))
     }
   </ul>
