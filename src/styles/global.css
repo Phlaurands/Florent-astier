@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ */
+/*  Polices — self-hostées, sous-ensemble latin, preload dans le head  */
+/* ------------------------------------------------------------------ */
+
+@font-face {
+  font-family: 'Anton';
+  src: url('/fonts/anton-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  /* Anton ne sert qu'aux gros titres : on limite au strict nécessaire. */
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F,
+    U+2074, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-var.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Thème                                                              */
+/* ------------------------------------------------------------------ */
+
+@theme {
+  /* Fonds — vert olive très sombre, du plus noir au plus lisible */
+  --color-nuit: #0b0d08;
+  --color-nuit-700: #11150d;
+  --color-nuit-600: #181d12;
+  --color-nuit-500: #232a1b;
+
+  /* Texte et accents — crème chaud */
+  --color-creme: #f1e8d6;
+  --color-creme-700: #cabfa8;
+  --color-creme-500: #8d8674;
+
+  /* Accent tertiaire unique — TODO : couleur définitive à trancher.
+     Provisoire : ambre de vitrine allumée la nuit. */
+  --color-accent: #d9903f;
+
+  /* Couleur dominante du dernier plan de la vidéo hero.
+     Mesurée sur la dernière image du fichier : le plan se termine sur l'écran
+     en pleine lumière, d'où une valeur claire et chaude. La section qui suit
+     l'utilise comme fond, pour que la vidéo s'y dissolve sans rupture. */
+  --color-hero-end: #f0e2c6;
+
+  /* Typographie */
+  --font-display: 'Anton', 'Arial Narrow', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Échelle fluide — fortes tailles, mais bornées par la HAUTEUR du viewport :
+     un titre du hero qui déborde pousse le CTA hors de l'écran. */
+  --text-display: clamp(2.75rem, min(13vw, 16vh), 9.5rem);
+  /* 0.88 serait plus serré, mais les capitales accentuées du français
+     (MÉRITE, ÊTRE) percutent alors la ligne du dessus. */
+  --text-display--line-height: 1.04;
+  --text-title: clamp(2rem, 6vw, 4.5rem);
+  --text-title--line-height: 1;
+  --text-lead: clamp(1.125rem, 2.2vw, 1.5rem);
+  --text-lead--line-height: 1.5;
+
+  /* Rythme vertical des sections */
+  --spacing-section: clamp(6rem, 14vh, 12rem);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                               */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    background-color: var(--color-nuit);
+    color: var(--color-creme);
+    /* Lenis pilote le défilement : pas de smooth natif concurrent. */
+    scroll-behavior: auto;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Gros titres : grotesque gras en capitales, très serré. */
+  .font-display,
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    font-weight: 400;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-nuit);
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Accessibilité — prefers-reduced-motion                             */
+/*  Le JS coupe déjà GSAP et Lenis ; ce bloc neutralise le reste et    */
+/*  garantit que tout contenu masqué pour l'animation reste visible.   */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [data-motion-hidden] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

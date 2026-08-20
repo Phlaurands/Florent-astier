@@ -1,0 +1,170 @@
+---
+/**
+ * Visuel du hero.
+ *
+ * Trois états, une seule et même mécanique d'animation :
+ *
+ *  1. Aucune source fournie   → placeholder (dégradé de vitrine dans la nuit).
+ *  2. Vidéo chargée           → elle est parcourue au scroll. Deux fichiers :
+ *                               paysage sur grand écran, portrait sur mobile.
+ *  3. En attente, reduced-motion, réseau lent ou vidéo indisponible
+ *                             → le poster est parcouru à sa place.
+ *
+ * Dans les trois cas, l'élément porteur de l'animation est [data-hero-visual] :
+ * poser la vraie vidéo revient à renseigner `src` et `poster`, rien d'autre.
+ * Les sources sont en data-* et ne sont promues en <source> par le JS que si
+ * la media query desktop passe : un mobile ne télécharge jamais la vidéo.
+ */
+
+interface Props {
+  /** Source desktop, en cadrage paysage. */
+  src?: { webm?: string; mp4?: string };
+  /** Source mobile, cadrée en portrait et nettement plus légère. */
+  srcMobile?: { mp4?: string };
+  /** Image affichée immédiatement : c'est elle le LCP, sur tous les appareils. */
+  poster?: string;
+  /** Poster au cadrage vertical, servi sous 768px. */
+  posterMobile?: string;
+  /** Texte alternatif du poster. */
+  alt?: string;
+}
+
+const {
+  src,
+  srcMobile,
+  poster,
+  posterMobile,
+  alt = "Vitrine de commerce allumée la nuit, dans un village du Gard sous les étoiles",
+} = Astro.props;
+
+const hasVideo = Boolean(src?.mp4 || src?.webm || srcMobile?.mp4);
+const hasPoster = Boolean(poster);
+---
+
+<div class="absolute inset-0 overflow-hidden" data-hero-stage>
+  <!--
+    Le visuel déborde volontairement du cadre : le dézoom part de scale(1.35)
+    pour revenir à 1, sans jamais laisser apparaître de bord.
+  -->
+  <div
+    class="absolute inset-0 will-change-transform"
+    data-hero-visual
+    data-has-video={hasVideo ? '' : null}
+  >
+    {
+      hasPoster ? (
+        <picture>
+          {posterMobile && (
+            <source media="(max-width: 767px)" srcset={posterMobile} />
+          )}
+          <img
+            src={poster}
+            alt={alt}
+            fetchpriority="high"
+            decoding="async"
+            class="h-full w-full object-cover"
+            data-hero-poster
+          />
+        </picture>
+      ) : (
+        /* ---- Placeholder : à remplacer par la vidéo, sans toucher au JS ----
+           Aucune propriété coûteuse animée : les couches ne bougent qu'en
+           transform et opacity, pilotées par la même timeline que la vidéo. */
+        <div class="h-full w-full bg-nuit" data-hero-poster aria-hidden="true">
+          <div
+            class="absolute inset-0"
+            style="background:
+              radial-gradient(60% 45% at 50% 62%, #d9903f2e 0%, transparent 70%),
+              radial-gradient(120% 90% at 50% 100%, #182015 0%, var(--color-nuit) 60%);"
+          />
+          {/* Lueur de la vitrine. Un dégradé, pas un filtre : le flou CSS
+              force une re-rastérisation à chaque frame de dézoom. */}
+          <div
+            class="absolute left-1/2 top-[62%] h-[26vmin] w-[34vmin] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-[hero-glow_6s_ease-in-out_infinite]"
+            style="background: radial-gradient(closest-side, #d9903f66 0%, #d9903f22 45%, transparent 100%);"
+          />
+        </div>
+      )
+    }
+
+    {
+      hasVideo && (
+        <video
+          class="absolute inset-0 h-full w-full object-cover opacity-0"
+          data-hero-video
+          data-webm={src?.webm}
+          data-mp4={src?.mp4}
+          data-mp4-mobile={srcMobile?.mp4}
+          poster={poster}
+          muted
+          playsinline
+          preload="none"
+          aria-hidden="true"
+          tabindex="-1"
+        />
+      )
+    }
+  </div>
+
+  <!--
+    Voile de lisibilité. La scène contient un écran en pleine lumière : sans
+    lui, le titre en crème passe sur une zone claire et devient illisible, en
+    particulier sur mobile où le texte occupe presque toute la largeur.
+    Statique et posé sous le contenu, il ne participe pas à la séquence.
+  -->
+  <div
+    class="pointer-events-none absolute inset-0 hero-voile"
+    aria-hidden="true"
+  >
+  </div>
+
+  <!--
+    Voile de sortie : en fin de séquence, il amène le hero exactement sur la
+    couleur de fond de la section suivante. La vidéo s'y dissout, sans rupture.
+  -->
+  <div
+    class="pointer-events-none absolute inset-0 bg-hero-end opacity-0"
+    data-hero-fade
+    aria-hidden="true"
+  >
+  </div>
+</div>
+
+<style>
+  /* Plus marqué sur mobile : le texte y couvre presque toute la largeur,
+     alors qu'il n'occupe qu'une colonne sur grand écran. */
+  .hero-voile {
+    background: linear-gradient(
+      to top,
+      rgb(11 13 8 / 0.92) 0%,
+      rgb(11 13 8 / 0.75) 35%,
+      rgb(11 13 8 / 0.35) 65%,
+      transparent 90%
+    );
+  }
+
+  @media (min-width: 768px) {
+    .hero-voile {
+      background:
+        linear-gradient(
+          to right,
+          rgb(11 13 8 / 0.85) 0%,
+          rgb(11 13 8 / 0.5) 45%,
+          transparent 75%
+        ),
+        linear-gradient(to top, rgb(11 13 8 / 0.55) 0%, transparent 45%);
+    }
+  }
+
+  @keyframes hero-glow {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+      opacity: 0.9;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+  }
+</style>

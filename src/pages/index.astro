@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Experience from '../components/Experience.astro';
+import Audiences from '../components/Audiences.astro';
+import Offres from '../components/Offres.astro';
+import Methode from '../components/Methode.astro';
+import Zone from '../components/Zone.astro';
+import Contact from '../components/Contact.astro';
+---
+
+<BaseLayout>
+  <Hero />
+
+  <!-- La section qui suit le hero porte la couleur de fin de séquence : au
+       dernier pixel de scrub, les deux fonds sont identiques. -->
+  <Experience />
+  <Audiences />
+  <Offres />
+  <Methode />
+  <Zone />
+  <Contact />
+
+  <!-- TODO : section Réalisations, en attente des captures de sites. -->
+</BaseLayout>

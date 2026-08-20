@@ -1,0 +1,52 @@
+---
+import { site } from '../config/site';
+
+/**
+ * Zone d'intervention.
+ *
+ * Répond à la question que se pose tout client local (« est-ce qu'il vient
+ * chez moi ? ») tout en servant le SEO : les noms de communes sont du texte,
+ * pas une image de carte. Le rendu typographique tient lieu de visuel, sans
+ * dépendre d'un fichier ni coûter un octet de plus.
+ *
+ * Les tailles varient pour donner du relief. Elles ne signifient rien : ce
+ * n'est pas une hiérarchie de villes, juste une composition.
+ */
+
+const TAILLES = [
+  'text-4xl md:text-6xl',
+  'text-2xl md:text-4xl',
+  'text-3xl md:text-5xl',
+  'text-xl md:text-3xl',
+];
+---
+
+<section
+  class="relative overflow-hidden bg-nuit-700 px-6 py-section md:px-10"
+  aria-labelledby="zone-titre"
+>
+  <h2 id="zone-titre" class="relative text-sm tracking-[0.2em] text-creme-700 uppercase">
+    Je me déplace dans tout le {site.area.region}
+  </h2>
+
+  <ul class="relative mt-10 flex flex-wrap items-baseline gap-x-8 gap-y-4 md:gap-x-12">
+    {
+      site.area.served.map((commune, index) => (
+        <li
+          class:list={[
+            'font-display uppercase',
+            TAILLES[index % TAILLES.length],
+            index % 3 === 0 ? 'text-creme' : 'text-creme-500/60',
+          ]}
+        >
+          {commune}
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="relative mt-10 max-w-2xl text-creme-700 text-pretty">
+    Votre commune n’est pas dans la liste ? Elle y est probablement quand même,
+    appelez-moi.
+  </p>
+</section>

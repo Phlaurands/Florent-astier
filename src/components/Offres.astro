@@ -1,0 +1,128 @@
+---
+import { OFFRES, SANS_ABONNEMENT } from '../config/offres';
+import { site, lienContact } from '../config/site';
+
+/** Formatage FR sans décimales : « 890 € ». */
+const euros = (montant: number) =>
+  new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  }).format(montant);
+---
+
+<section
+  class="bg-creme px-6 py-16 text-nuit md:px-10 md:py-24"
+  aria-labelledby="offres-titre"
+>
+  <h2 id="offres-titre" class="text-title max-w-3xl text-balance">
+    Trois formules
+  </h2>
+
+  <div class="mt-10 grid gap-px bg-nuit/15 md:grid-cols-3">
+    {
+      OFFRES.map((offre) => (
+        <article
+          class:list={[
+            'flex flex-col p-6 md:p-7',
+            offre.miseEnAvant ? 'bg-nuit text-creme' : 'bg-creme',
+          ]}
+        >
+          <h3
+            class:list={[
+              'text-sm tracking-[0.2em] uppercase',
+              offre.miseEnAvant ? 'text-creme-700' : 'text-nuit/60',
+            ]}
+          >
+            {offre.nom}
+          </h3>
+
+          <p class="mt-5">
+            {offre.prix === null ? (
+              <span class="text-accent text-3xl">Prix à définir</span>
+            ) : (
+              <>
+                {/* « à partir de » sur sa propre ligne : collé au montant,
+                    les deux corps de texte se cognent. */}
+                <span
+                  class:list={[
+                    'block text-sm',
+                    offre.miseEnAvant ? 'text-creme-700' : 'text-nuit/60',
+                  ]}
+                >
+                  à partir de
+                </span>
+                <span class="mt-1 block text-4xl leading-none">
+                  {euros(offre.prix)}
+                </span>
+              </>
+            )}
+          </p>
+
+          <p
+            class:list={[
+              'mt-2 text-sm',
+              offre.miseEnAvant ? 'text-creme-700' : 'text-nuit/60',
+            ]}
+          >
+            {offre.delai}
+          </p>
+
+          <p
+            class:list={[
+              'mt-5 text-pretty',
+              offre.miseEnAvant ? 'text-creme-700' : 'text-nuit/75',
+            ]}
+          >
+            {offre.pour}
+          </p>
+
+          <ul class="mt-5 flex flex-col gap-1.5 text-sm">
+            {offre.inclus.map((ligne) => (
+              <li class="flex gap-3">
+                <span
+                  class:list={[
+                    offre.miseEnAvant ? 'text-creme-500' : 'text-nuit/40',
+                  ]}
+                  aria-hidden="true"
+                >
+                  ·
+                </span>
+                <span>{ligne}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* `mt-auto` pousse le bouton en bas de la carte, `pt-8` garantit
+              l'espace minimum quand la liste est longue : les deux ne peuvent
+              pas tenir sur la même propriété, d'où le conteneur. */}
+          <div class="mt-auto pt-8">
+            <a
+              href={lienContact}
+              class:list={[
+                'inline-flex items-center gap-2 px-5 py-3 text-sm transition-transform duration-200 will-change-transform hover:scale-[1.03] focus-visible:scale-[1.03]',
+                offre.miseEnAvant
+                  ? 'bg-creme text-nuit'
+                  : 'border border-nuit/25',
+              ]}
+            >
+              En parler
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <!-- Pas une quatrième formule, donc pas une quatrième carte : un simple
+       filet sous la grille, pour ne pas concurrencer les prix. -->
+  <div
+    class="mt-12 flex flex-col gap-x-10 gap-y-3 border-t border-nuit/15 pt-8 md:flex-row md:items-baseline"
+  >
+    <p class="shrink-0 text-lg font-medium">{SANS_ABONNEMENT.titre}</p>
+    <p class="max-w-2xl text-sm text-nuit/70 text-pretty">
+      {SANS_ABONNEMENT.description}
+    </p>
+  </div>
+</section>
