@@ -129,7 +129,7 @@ export const AUDIENCES: Audience[] = [
       },
       {
         title: 'Donner envie de vous contacter',
-        body: 'Un site n’a pas à tout dire. Il doit donner assez confiance pour qu’on décroche son téléphone. C’est le seul objectif que je poursuis.',
+        body: 'Un site n’a pas à tout dire. Il doit donner assez confiance pour qu’on décroche son téléphone. C’est à ça qu’il sert, et à rien d’autre.',
       },
     ],
   },

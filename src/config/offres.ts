@@ -37,7 +37,7 @@ export const OFFRES: Offre[] = [
     nom: 'Essentiel',
     prix: 500,
     delai: 'Livré en 7 jours',
-    pour: 'Vous n’avez rien, ou seulement une page Facebook. Il vous faut une adresse à vous, trouvable, que l’on puisse donner sans rougir.',
+    pour: 'Vous n’avez rien, ou seulement une page Facebook. Il vous faut une adresse à vous, facile à trouver et facile à donner.',
     inclus: [
       'Une page complète, pensée pour le téléphone',
       'Vos horaires, votre adresse, votre téléphone',
@@ -86,7 +86,7 @@ export const OFFRES: Offre[] = [
  * plutôt qu'un manque à gagner.
  */
 export const SANS_ABONNEMENT = {
-  titre: 'Pas d’abonnement, et payable en deux fois',
+  titre: 'Pas d’abonnement',
   description:
-    'Le site et le nom de domaine vous appartiennent. Vous payez une fois, pas un loyer tous les mois pour garder votre propre site en ligne. Et vous réglez en deux fois : 30 % au démarrage, le reste à la mise en ligne, une fois que vous avez vu le résultat.',
+    'Le site et le nom de domaine vous appartiennent. Vous payez une fois, pas un loyer tous les mois pour garder votre propre site en ligne.',
 };

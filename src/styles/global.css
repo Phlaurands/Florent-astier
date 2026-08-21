@@ -60,7 +60,9 @@
      (MÉRITE, ÊTRE) percutent alors la ligne du dessus. */
   --text-display--line-height: 1.04;
   --text-title: clamp(2rem, 6vw, 4.5rem);
-  --text-title--line-height: 1;
+  /* Même raison que le display : sur deux lignes, l'accent des capitales
+     (MÉTIER, CRÉATION) vient chevaucher la ligne du dessus à 1. */
+  --text-title--line-height: 1.08;
   --text-lead: clamp(1.125rem, 2.2vw, 1.5rem);
   --text-lead--line-height: 1.5;
 
