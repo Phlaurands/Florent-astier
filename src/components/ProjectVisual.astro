@@ -1,0 +1,252 @@
+---
+interface Props {
+  kind: "studio" | "assets" | "motion" | "dashboard";
+}
+const { kind } = Astro.props;
+---
+
+<div class={`visual v-${kind}`} aria-hidden="true">
+  {
+    kind === "studio" && (
+      <div class="studio">
+        <div class="col">
+          <span class="day">Lun</span>
+          <i />
+          <i />
+          <i class="hot" />
+        </div>
+        <div class="col">
+          <span class="day">Mar</span>
+          <i class="hot" />
+          <i />
+          <i />
+        </div>
+        <div class="col">
+          <span class="day">Mer</span>
+          <i />
+          <i class="ok" />
+          <i />
+        </div>
+      </div>
+    )
+  }
+  {
+    kind === "assets" && (
+      <div class="phone">
+        <div class="notch" />
+        <div class="bubble l">T'as vu ma story ?</div>
+        <div class="bubble r">Oui 👀</div>
+        <div class="bubble l short">On se voit quand ?</div>
+        <div class="heart">♥</div>
+      </div>
+    )
+  }
+  {
+    kind === "motion" && (
+      <div class="motion">
+        <div class="frame">
+          <div class="ghost" />
+        </div>
+        <div class="timeline">
+          <span style="left:8%" />
+          <span style="left:34%" />
+          <span style="left:61%" />
+          <span style="left:88%" />
+          <b />
+        </div>
+        <p class="mono">1080×1920 · 60 fps</p>
+      </div>
+    )
+  }
+  {
+    kind === "dashboard" && (
+      <div class="dash">
+        {[38, 52, 44, 70, 61, 86, 78].map((h) => (
+          <i style={`height:${h}%`} />
+        ))}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .visual {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+  }
+
+  /* Studio : planning */
+  .studio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 78%;
+  }
+  .col {
+    display: grid;
+    gap: 8px;
+  }
+  .day {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .col i {
+    height: 34px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .col i.hot {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .col i.ok {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  /* Assets : téléphone */
+  .phone {
+    position: relative;
+    height: 84%;
+    aspect-ratio: 9 / 18;
+    background: var(--card);
+    border: 6px solid var(--ink);
+    border-radius: 26px;
+    padding: 26px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transform: rotate(-6deg);
+  }
+  .notch {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 34%;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--ink);
+    transform: translateX(-50%);
+  }
+  .bubble {
+    font-size: 10px;
+    line-height: 1.3;
+    padding: 6px 8px;
+    border-radius: 10px;
+    max-width: 82%;
+  }
+  .bubble.l {
+    background: var(--bg-2);
+    align-self: flex-start;
+  }
+  .bubble.r {
+    background: var(--accent);
+    color: var(--accent-ink);
+    align-self: flex-end;
+  }
+  .heart {
+    margin-top: auto;
+    align-self: center;
+    font-size: 22px;
+    color: var(--accent);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  /* Motion : timeline */
+  .motion {
+    width: 80%;
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+  }
+  .frame {
+    width: 34%;
+    aspect-ratio: 9 / 16;
+    border-radius: 10px;
+    background: var(--ink);
+    display: grid;
+    place-items: center;
+  }
+  .ghost {
+    width: 46%;
+    aspect-ratio: 4 / 5;
+    background: var(--accent);
+    border-radius: 50% 50% 12% 12%;
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  .timeline {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    background: var(--line);
+    border-radius: 4px;
+  }
+  .timeline span {
+    position: absolute;
+    top: -4px;
+    width: 12px;
+    height: 12px;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .timeline b {
+    position: absolute;
+    top: -8px;
+    width: 2px;
+    height: 20px;
+    background: var(--accent);
+    animation: scrub 4s linear infinite;
+  }
+  .motion .mono {
+    margin: 0;
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+
+  /* Dashboard : barres */
+  .dash {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    width: 72%;
+    height: 60%;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .dash i {
+    flex: 1;
+    background: var(--ink);
+    border-radius: 6px 6px 0 0;
+  }
+  .dash i:nth-child(6) {
+    background: var(--accent);
+  }
+
+  @keyframes pulse {
+    50% {
+      transform: scale(1.25);
+    }
+  }
+  @keyframes bob {
+    50% {
+      transform: translateY(-10%);
+    }
+  }
+  @keyframes scrub {
+    from {
+      left: 0;
+    }
+    to {
+      left: 100%;
+    }
+  }
+</style>
