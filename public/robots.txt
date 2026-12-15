@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://florentastier.com/sitemap-index.xml
+Sitemap: https://florent-astier.vercel.app/sitemap-index.xml

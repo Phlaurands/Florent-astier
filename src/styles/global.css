@@ -1,145 +1,156 @@
-@import 'tailwindcss';
+:root {
+  --bg: #f4f1ea;
+  --bg-2: #ebe6db;
+  --ink: #151413;
+  --ink-2: #57524a;
+  --line: #d6cfc1;
+  --accent: #ff4d2e;
+  --accent-ink: #ffffff;
+  --card: #fbf9f4;
 
-/* ------------------------------------------------------------------ */
-/*  Polices — self-hostées, sous-ensemble latin, preload dans le head  */
-/* ------------------------------------------------------------------ */
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-@font-face {
-  font-family: 'Anton';
-  src: url('/fonts/anton-400.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  /* Anton ne sert qu'aux gros titres : on limite au strict nécessaire. */
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F,
-    U+2074, U+20AC, U+2122, U+2212;
+  --gutter: clamp(16px, 4vw, 48px);
+  --max: 1200px;
+  color-scheme: light dark;
 }
 
-@font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter-var.woff2') format('woff2-variations');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Thème                                                              */
-/* ------------------------------------------------------------------ */
-
-@theme {
-  /* Fonds — vert olive très sombre, du plus noir au plus lisible */
-  --color-nuit: #0b0d08;
-  --color-nuit-700: #11150d;
-  --color-nuit-600: #181d12;
-  --color-nuit-500: #232a1b;
-
-  /* Texte et accents — crème chaud */
-  --color-creme: #f1e8d6;
-  --color-creme-700: #cabfa8;
-  --color-creme-500: #8d8674;
-
-  /* Accent tertiaire unique — TODO : couleur définitive à trancher.
-     Provisoire : ambre de vitrine allumée la nuit. */
-  --color-accent: #d9903f;
-
-  /* Couleur dominante du dernier plan de la vidéo hero.
-     Mesurée sur la dernière image du fichier : le plan se termine sur l'écran
-     en pleine lumière, d'où une valeur claire et chaude. La section qui suit
-     l'utilise comme fond, pour que la vidéo s'y dissolve sans rupture. */
-  --color-hero-end: #f0e2c6;
-
-  /* Typographie */
-  --font-display: 'Anton', 'Arial Narrow', system-ui, sans-serif;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-  /* Échelle fluide — fortes tailles, mais bornées par la HAUTEUR du viewport :
-     un titre du hero qui déborde pousse le CTA hors de l'écran. */
-  --text-display: clamp(2.75rem, min(13vw, 16vh), 9.5rem);
-  /* 0.88 serait plus serré, mais les capitales accentuées du français
-     (MÉRITE, ÊTRE) percutent alors la ligne du dessus. */
-  --text-display--line-height: 1.04;
-  --text-title: clamp(2rem, 6vw, 4.5rem);
-  /* Même raison que le display : sur deux lignes, l'accent des capitales
-     (MÉTIER, CRÉATION) vient chevaucher la ligne du dessus à 1. */
-  --text-title--line-height: 1.08;
-  --text-lead: clamp(1.125rem, 2.2vw, 1.5rem);
-  --text-lead--line-height: 1.5;
-
-  /* Rythme vertical des sections */
-  --spacing-section: clamp(6rem, 14vh, 12rem);
-}
-
-/* ------------------------------------------------------------------ */
-/*  Base                                                               */
-/* ------------------------------------------------------------------ */
-
-@layer base {
-  html {
-    background-color: var(--color-nuit);
-    color: var(--color-creme);
-    /* Lenis pilote le défilement : pas de smooth natif concurrent. */
-    scroll-behavior: auto;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  body {
-    font-family: var(--font-sans);
-    font-synthesis-weight: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* Gros titres : grotesque gras en capitales, très serré. */
-  .font-display,
-  h1,
-  h2 {
-    font-family: var(--font-display);
-    text-transform: uppercase;
-    letter-spacing: -0.01em;
-    font-weight: 400;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-  }
-
-  ::selection {
-    background-color: var(--color-accent);
-    color: var(--color-nuit);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121110;
+    --bg-2: #1b1a18;
+    --ink: #f1ede4;
+    --ink-2: #a39d92;
+    --line: #2e2b27;
+    --accent: #ff6a4d;
+    --accent-ink: #121110;
+    --card: #181715;
   }
 }
 
-/* Lenis */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Accessibilité — prefers-reduced-motion                             */
-/*  Le JS coupe déjà GSAP et Lenis ; ce bloc neutralise le reste et    */
-/*  garantit que tout contenu masqué pour l'animation reste visible.   */
-/* ------------------------------------------------------------------ */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.section {
+  padding: clamp(72px, 12vw, 140px) 0;
+  border-top: 1px solid var(--line);
+}
+
+.section-head {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: clamp(36px, 6vw, 64px);
+}
+
+.section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(36px, 6vw, 72px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.section-head .mono {
+  color: var(--accent);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: translateY(-2px);
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.btn.ghost:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  [data-motion-hidden] {
-    opacity: 1 !important;
-    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
