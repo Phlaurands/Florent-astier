@@ -39,7 +39,7 @@ export const projects: Project[] = [
   {
     name: "Stratégie de contenu social",
     kind: "Marketing créatif · TikTok",
-    text: "Des centaines de concepts vidéo pour une app grand public : trouver l'angle, écrire le hook, adapter l'idée à chaque créateur, analyser les performances et doubler sur ce qui fonctionne.",
+    text: "Des concepts vidéo en continu pour une app grand public : trouver l'angle, écrire le hook, adapter l'idée à chaque créateur, analyser les performances et doubler sur ce qui fonctionne.",
     stack: ["Concepts", "Hooks & scripts", "Direction créateurs", "Analyse"],
     visual: "ideas",
   },
