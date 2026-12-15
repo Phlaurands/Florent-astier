@@ -1,6 +1,6 @@
 ---
 interface Props {
-  kind: "studio" | "assets" | "motion" | "dashboard";
+  kind: "studio" | "ideas" | "motion" | "dashboard";
 }
 const { kind } = Astro.props;
 ---
@@ -31,13 +31,17 @@ const { kind } = Astro.props;
     )
   }
   {
-    kind === "assets" && (
-      <div class="phone">
-        <div class="notch" />
-        <div class="bubble l">T'as vu ma story ?</div>
-        <div class="bubble r">Oui 👀</div>
-        <div class="bubble l short">On se voit quand ?</div>
-        <div class="heart">♥</div>
+    kind === "ideas" && (
+      <div class="ideas">
+        <div class="card c1">
+          <span>Hook</span>« POV : tu testes un truc que personne n'ose faire »
+        </div>
+        <div class="card c2">
+          <span>Format</span>Série en 3 épisodes, même décor
+        </div>
+        <div class="card c3">
+          <span>Résultat</span>×4 vues vs la moyenne
+        </div>
       </div>
     )
   }
@@ -113,53 +117,39 @@ const { kind } = Astro.props;
     border-color: var(--ink);
   }
 
-  /* Assets : téléphone */
-  .phone {
+  /* Idées : cartes */
+  .ideas {
     position: relative;
-    height: 84%;
-    aspect-ratio: 9 / 18;
-    background: var(--card);
-    border: 6px solid var(--ink);
-    border-radius: 26px;
-    padding: 26px 10px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    transform: rotate(-6deg);
+    width: 80%;
+    height: 78%;
   }
-  .notch {
+  .card {
     position: absolute;
-    top: 6px;
-    left: 50%;
-    width: 34%;
-    height: 8px;
-    border-radius: 99px;
-    background: var(--ink);
-    transform: translateX(-50%);
+    width: 66%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    line-height: 1.25;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.35);
   }
-  .bubble {
+  .card span {
+    display: block;
+    font-family: var(--font-mono);
     font-size: 10px;
-    line-height: 1.3;
-    padding: 6px 8px;
-    border-radius: 10px;
-    max-width: 82%;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 6px;
   }
-  .bubble.l {
-    background: var(--bg-2);
-    align-self: flex-start;
+  .c1 { top: 0; left: 0; transform: rotate(-4deg); }
+  .c2 { top: 36%; right: 0; transform: rotate(3deg); }
+  .c3 {
+    bottom: 0; left: 10%; transform: rotate(-1.5deg);
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
   }
-  .bubble.r {
-    background: var(--accent);
-    color: var(--accent-ink);
-    align-self: flex-end;
-  }
-  .heart {
-    margin-top: auto;
-    align-self: center;
-    font-size: 22px;
-    color: var(--accent);
-    animation: pulse 1.6s ease-in-out infinite;
-  }
+  .c3 span { color: inherit; opacity: 0.8; }
 
   /* Motion : timeline */
   .motion {
@@ -231,11 +221,6 @@ const { kind } = Astro.props;
     background: var(--accent);
   }
 
-  @keyframes pulse {
-    50% {
-      transform: scale(1.25);
-    }
-  }
   @keyframes bob {
     50% {
       transform: translateY(-10%);
