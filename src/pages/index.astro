@@ -86,22 +86,21 @@ import { site, pillars, projects, archives, stack } from "../data/site";
           }
         </div>
 
-        <h3 class="archives-title mono">Avant ça</h3>
         <div class="archives">
-          {
-            archives.map((a) => (
-              <article class="archive">
-                <img src={a.img} alt={`Capture du projet ${a.name}`} loading="lazy" />
-                <div>
-                  <p class="mono">
-                    {a.year} · {a.stack}
-                  </p>
-                  <h4>{a.name}</h4>
-                  <p>{a.text}</p>
-                </div>
-              </article>
-            ))
-          }
+          <h3 class="mono">Avant l'IA</h3>
+          <ul>
+            {
+              archives.map((a) => (
+                <li>
+                  <span class="a-name">{a.name}</span>
+                  <span class="a-text">{a.text}</span>
+                  <span class="mono a-meta">
+                    {a.stack} · {a.year}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
         </div>
       </div>
     </section>
@@ -304,7 +303,7 @@ import { site, pillars, projects, archives, stack } from "../data/site";
 
   .projects {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: clamp(20px, 3vw, 36px);
   }
   .project {
@@ -330,7 +329,7 @@ import { site, pillars, projects, archives, stack } from "../data/site";
   }
   .project h3 {
     font-family: var(--font-display);
-    font-size: clamp(28px, 3vw, 36px);
+    font-size: clamp(26px, 2.4vw, 32px);
     letter-spacing: -0.03em;
     line-height: 1;
     margin: 10px 0 12px;
@@ -355,44 +354,39 @@ import { site, pillars, projects, archives, stack } from "../data/site";
     border: 1px solid var(--line);
   }
 
-  .archives-title {
-    margin: clamp(56px, 8vw, 88px) 0 20px;
+  .archives {
+    margin-top: clamp(56px, 8vw, 88px);
+  }
+  .archives h3 {
     color: var(--ink-2);
     font-weight: 400;
+    margin: 0 0 8px;
   }
-  .archives {
+  .archives ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .archives li {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    grid-template-columns: 200px 1fr auto;
+    gap: 6px 24px;
+    align-items: baseline;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
   }
-  .archive img {
-    aspect-ratio: 16 / 10;
-    width: 100%;
-    object-fit: cover;
-    object-position: top;
-    border-radius: 14px;
-    border: 1px solid var(--line);
-    filter: grayscale(0.6);
-    transition: filter 0.3s ease;
-  }
-  .archive:hover img {
-    filter: none;
-  }
-  .archive .mono {
-    color: var(--ink-2);
-    margin: 14px 0 4px;
-    font-size: 12px;
-  }
-  .archive h4 {
+  .a-name {
     font-family: var(--font-display);
-    font-size: 22px;
-    margin: 0 0 4px;
+    font-size: 20px;
     letter-spacing: -0.02em;
   }
-  .archive p:not(.mono) {
-    margin: 0;
-    font-size: 15px;
+  .a-text {
     color: var(--ink-2);
+    font-size: 15px;
+  }
+  .a-meta {
+    color: var(--ink-2);
+    font-size: 12px;
   }
 
   .stack {
@@ -503,7 +497,6 @@ import { site, pillars, projects, archives, stack } from "../data/site";
   @media (max-width: 900px) {
     .pillars,
     .projects,
-    .archives,
     .contact-grid {
       grid-template-columns: 1fr;
     }
@@ -525,6 +518,9 @@ import { site, pillars, projects, archives, stack } from "../data/site";
       height: 88px;
     }
     .stack {
+      grid-template-columns: 1fr;
+    }
+    .archives li {
       grid-template-columns: 1fr;
     }
   }
