@@ -1,0 +1,300 @@
+---
+import { scenes } from "../data/scenes";
+interface Props {
+  kind: "stats" | "app" | "nuit" | "motion" | "ia";
+}
+const { kind } = Astro.props;
+
+// Courbes inventées : cinq idées, une seule décolle
+const curves = [
+  "M0 150 C40 146 80 140 120 138 S200 134 240 133 S320 131 360 130",
+  "M0 152 C40 140 80 128 120 126 S200 124 240 126 S320 128 360 129",
+  "M0 154 C40 150 80 144 120 136 S200 118 240 112 S320 108 360 107",
+  "M0 156 C40 154 80 150 120 149 S200 147 240 146 S320 145 360 145",
+];
+const winner = "M0 155 C60 153 110 148 160 132 S240 70 280 44 S330 20 360 14";
+---
+
+{
+  kind === "stats" && (
+    <div class="tv screen wide" aria-hidden="true">
+      <div class="tv-bar">
+        <span>Vues par idée</span>
+        <span>14 jours</span>
+      </div>
+      <svg viewBox="0 0 360 170" preserveAspectRatio="none" class="tv-chart">
+        <g stroke="rgba(255,255,255,.08)">
+          <path d="M0 40 H360 M0 80 H360 M0 120 H360" />
+        </g>
+        {curves.map((d) => (
+          <path d={d} fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" vector-effect="non-scaling-stroke" />
+        ))}
+        <path d={winner} fill="none" stroke="#45c07a" stroke-width="3" vector-effect="non-scaling-stroke" class="draw" />
+      </svg>
+      <span class="tv-pin">idée B</span>
+    </div>
+  )
+}
+
+{
+  kind === "app" && (
+    <div class="tv phone" aria-hidden="true">
+      <div class="app">
+        <p class="app-h">Tes idées de la semaine</p>
+        {[
+          ["Le premier date", "tournée", 0],
+          ["Le vocal de 4 min", "à tourner", 1],
+          ["Ce que ma mère a compris", "à tourner", 2],
+        ].map(([t, s, i]) => (
+          <div class="app-row">
+            <span class="app-thumb" set:html={scenes[i as number]} />
+            <span class="app-t">
+              <b>{t}</b>
+              <i class={s === "tournée" ? "ok" : ""}>{s}</i>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+{
+  kind === "nuit" && (
+    <div class="tv screen night" aria-hidden="true">
+      <p>› ouverture des comptes</p>
+      <p>› vidéos de la semaine : lues</p>
+      <p>› vues, likes, partages : relevés</p>
+      <p>› pub et organique : séparés</p>
+      <p class="hi">› récap du lundi : écrit</p>
+      <p class="cur">›<span /></p>
+    </div>
+  )
+}
+
+{
+  kind === "motion" && (
+    <div class="tv screen wide motion" aria-hidden="true">
+      <code>opacity = interpolate(frame, [0, 18], [0, 1])</code>
+      <div class="tracks">
+        <span style="--l:2%;--w:30%;--c:#45c07a" />
+        <span style="--l:20%;--w:44%;--c:#ff7dbb" />
+        <span style="--l:8%;--w:22%;--c:#8cc2ff" />
+        <span style="--l:46%;--w:50%;--c:#ffbe68" />
+        <i class="head" />
+      </div>
+    </div>
+  )
+}
+
+{
+  kind === "ia" && (
+    <div class="tv trio" aria-hidden="true">
+      {[2, 0, 3].map((i) => (
+        <span class="face" set:html={scenes[i]} />
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .tv {
+    position: relative;
+    color: #fff;
+    box-shadow: var(--shadow);
+  }
+  .screen {
+    background: #0e1211;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    outline: 8px solid #060807;
+  }
+  .wide {
+    aspect-ratio: 16 / 10;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .tv-bar {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #8b948e;
+  }
+  .tv-chart {
+    flex: 1;
+    width: 100%;
+    margin-top: 10px;
+  }
+  .tv-pin {
+    position: absolute;
+    right: 18px;
+    top: 34px;
+    font: 700 12px var(--font-body);
+    background: #45c07a;
+    color: #0b1410;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .phone {
+    width: min(250px, 70%);
+    margin: 0 auto;
+    aspect-ratio: 9 / 16;
+    background: #060807;
+    border-radius: 34px;
+    padding: 7px;
+  }
+  .app {
+    height: 100%;
+    background: #f3f5f4;
+    border-radius: 28px;
+    padding: 36px 12px 12px;
+    color: #121514;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .app-h {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .app-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #fff;
+    border-radius: 12px;
+    padding: 6px;
+  }
+  .app-thumb {
+    width: 38px;
+    aspect-ratio: 9 / 14;
+    border-radius: 7px;
+    overflow: hidden;
+    flex: none;
+  }
+  .app-thumb :global(.sc) {
+    width: 100%;
+    height: 100%;
+  }
+  .app-t {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .app-t i {
+    font-style: normal;
+    font-size: 11px;
+    color: #5b665f;
+  }
+  .app-t i.ok {
+    color: #1d8a4f;
+    font-weight: 600;
+  }
+
+  .night {
+    aspect-ratio: 16 / 10;
+    background: #0c1120;
+    padding: 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.9;
+    color: #b8c3e6;
+  }
+  .night p {
+    margin: 0;
+  }
+  .night .hi {
+    color: #fff;
+  }
+  .cur span {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    margin-left: 6px;
+    background: #fff;
+    vertical-align: -2px;
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .motion code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #cfd6d1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tracks {
+    position: relative;
+    flex: 1;
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    border-top: 1px solid #1c231f;
+  }
+  .tracks span {
+    display: block;
+    height: 16px;
+    margin-left: var(--l);
+    width: var(--w);
+    background: var(--c);
+    border-radius: 4px;
+    opacity: 0.9;
+  }
+  .tracks .head {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    background: #fff;
+    animation: head 6s linear infinite;
+  }
+  @keyframes head {
+    from {
+      left: 0;
+    }
+    to {
+      left: 100%;
+    }
+  }
+
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    box-shadow: none;
+  }
+  .face {
+    aspect-ratio: 3 / 4;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 5px solid #060807;
+    box-shadow: var(--shadow);
+  }
+  .face:nth-child(2) {
+    transform: translateY(-14px) rotate(-2deg);
+  }
+  .face:nth-child(3) {
+    transform: rotate(2deg);
+  }
+  .face :global(.sc) {
+    width: 100%;
+    height: 100%;
+  }
+</style>

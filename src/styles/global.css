@@ -1,32 +1,44 @@
 :root {
-  --bg: #f4f1ea;
-  --bg-2: #ebe6db;
-  --ink: #151413;
-  --ink-2: #57524a;
-  --line: #d6cfc1;
-  --accent: #ff4d2e;
-  --accent-ink: #ffffff;
-  --card: #fbf9f4;
+  /* Un plateau de tournage gris, une seule couleur : le vert de l'incrustation, en sourdine */
+  --bg: #eceeec;
+  --bg-2: #e2e5e2;
+  --ink: #121514;
+  --muted: #5d6561;
+  --line: #c9cec9;
+  --mark: #9aa39d;
+  --accent: #1d8a4f;
+  --card: #ffffff;
+  --card-ink: #121514;
+  --night: #121514;
+  --night-ink: #eceeec;
+  --night-muted: #8d9691;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 24px 48px -28px rgba(18, 21, 20, 0.45);
+  --rec: #ff453a;
 
   --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
   --font-body: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --gutter: clamp(16px, 4vw, 48px);
-  --max: 1200px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --max: 1280px;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121110;
-    --bg-2: #1b1a18;
-    --ink: #f1ede4;
-    --ink-2: #a39d92;
-    --line: #2e2b27;
-    --accent: #ff6a4d;
-    --accent-ink: #121110;
-    --card: #181715;
+    --bg: #0f1211;
+    --bg-2: #161a18;
+    --ink: #e8ebe9;
+    --muted: #8f9893;
+    --line: #2a302d;
+    --mark: #3b433f;
+    --accent: #45c07a;
+    --card: #1b201e;
+    --card-ink: #eef1ef;
+    --night: #080a09;
+    --night-ink: #e8ebe9;
+    --night-muted: #7f8883;
+    --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 24px 48px -24px rgba(0, 0, 0, 0.8);
   }
 }
 
@@ -63,7 +75,7 @@ a {
 
 ::selection {
   background: var(--accent);
-  color: var(--accent-ink);
+  color: #fff;
 }
 
 .wrap {
@@ -75,41 +87,133 @@ a {
 
 .mono {
   font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.02em;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.section {
-  padding: clamp(72px, 12vw, 140px) 0;
-  border-top: 1px solid var(--line);
-}
-
-.section-head {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-bottom: clamp(36px, 6vw, 64px);
-}
-
-.section-head h2 {
+.display {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(36px, 6vw, 72px);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
 }
 
-.section-head .mono {
-  color: var(--accent);
+/* Le plateau : la lumière tombe doucement vers les bords */
+.plate {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 45%, color-mix(in srgb, var(--bg) 70%, #fff 30%), transparent 75%),
+    var(--bg);
+  overflow: clip;
+}
+@media (prefers-color-scheme: dark) {
+  .plate {
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 45%, #18201c, transparent 75%),
+      var(--bg);
+  }
+}
+
+/* Croix de suivi */
+.marker {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+}
+.marker::before,
+.marker::after {
+  content: "";
+  position: absolute;
+  background: var(--mark);
+}
+.marker::before {
+  left: 0;
+  right: 0;
+  top: 6px;
+  height: 1px;
+}
+.marker::after {
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 1px;
+}
+
+/* Les plans des créateurs : des images floues, comme une vidéo vue de loin */
+.sc {
+  position: relative;
+  overflow: hidden;
+  background-color: #222;
+}
+.sc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* La personne, hors du net : une tête et des épaules */
+.sc::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  background:
+    radial-gradient(16% 11% at 50% 46%, var(--subj) 0%, var(--subj) 45%, transparent 100%),
+    radial-gradient(9% 7% at 50% 57%, var(--subj) 0%, transparent 100%),
+    radial-gradient(60% 27% at 50% 92%, var(--subj) 0%, var(--subj) 50%, transparent 100%),
+    radial-gradient(4% 8% at var(--rimx, 59%) 44%, var(--rim) 0%, transparent 100%);
+  filter: blur(3px);
+}
+
+/* Chambre, lampe de chevet */
+.sc-0 {
+  --subj: rgba(28, 18, 22, 0.92);
+  --rim: rgba(255, 190, 120, 0.55);
+  background:
+    radial-gradient(40% 26% at 92% 36%, rgba(255, 186, 110, 0.85), transparent 75%),
+    radial-gradient(25% 16% at 14% 22%, rgba(255, 228, 200, 0.18), transparent 75%),
+    linear-gradient(180deg, #43333a 0%, #7a5649 55%, #3a2a2a 100%);
+}
+/* Voiture, la nuit */
+.sc-1 {
+  --subj: rgba(8, 12, 22, 0.94);
+  --rim: rgba(140, 190, 255, 0.5);
+  background:
+    radial-gradient(7% 4% at 18% 22%, rgba(255, 196, 110, 0.75), transparent 100%),
+    radial-gradient(10% 5.6% at 74% 16%, rgba(255, 110, 96, 0.55), transparent 100%),
+    radial-gradient(5% 3% at 46% 12%, rgba(255, 236, 190, 0.8), transparent 100%),
+    radial-gradient(8% 4.5% at 88% 34%, rgba(130, 180, 255, 0.55), transparent 100%),
+    radial-gradient(6% 3.4% at 8% 40%, rgba(255, 200, 120, 0.5), transparent 100%),
+    linear-gradient(180deg, #16284a 0%, #1c3561 45%, #0b1222 100%);
+}
+/* Rue, enseigne au néon */
+.sc-2 {
+  --subj: rgba(20, 8, 24, 0.93);
+  --rim: rgba(255, 120, 190, 0.6);
+  --rimx: 40%;
+  background:
+    radial-gradient(30% 16% at 16% 18%, rgba(255, 80, 165, 0.7), transparent 75%),
+    radial-gradient(22% 12% at 86% 30%, rgba(90, 230, 255, 0.35), transparent 75%),
+    linear-gradient(180deg, #3a1638 0%, #2a0f2d 55%, #12070f 100%);
+}
+/* Cuisine, en plein jour */
+.sc-3 {
+  --subj: rgba(52, 64, 60, 0.88);
+  --rim: rgba(255, 255, 240, 0.6);
+  background:
+    radial-gradient(34% 26% at 84% 20%, rgba(255, 253, 240, 0.95), transparent 75%),
+    radial-gradient(40% 20% at 10% 70%, rgba(214, 140, 100, 0.25), transparent 75%),
+    linear-gradient(180deg, #dfe6e1 0%, #c3cfca 55%, #8e9c97 100%);
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 22px;
+  padding: 12px 22px;
   border-radius: 999px;
   background: var(--ink);
   color: var(--bg);
@@ -118,24 +222,6 @@ a {
   font-size: 15px;
   border: 0;
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.btn:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
-  transform: translateY(-2px);
-}
-
-.btn.ghost {
-  background: transparent;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--ink);
-}
-
-.btn.ghost:hover {
-  background: var(--ink);
-  color: var(--bg);
 }
 
 :focus-visible {

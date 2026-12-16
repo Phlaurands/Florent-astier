@@ -2,72 +2,72 @@ export const site = {
   name: "Florent Astier",
   role: "Creative Technologist",
   city: "Nîmes",
-  title: "Florent Astier — Creative Technologist · idées marketing, motion design & IA",
+  title: "Florent Astier · idées de vidéos, créateurs, motion design en code et IA",
   description:
-    "Florent Astier, Creative Technologist basé à Nîmes. Je trouve les idées de contenu et je code ce qu'il faut pour les sortir : concepts marketing pour les réseaux sociaux, motion design, outils pour créateurs, IA générative et automatisation.",
+    "Florent Astier, basé à Nîmes. Je fais grandir une app grand public avec des vidéos TikTok : je trouve les idées, je dirige les créateurs qui les tournent, je lis les chiffres et je refais mieux. Et je code les outils qui vont avec.",
   github: "https://github.com/Phlaurands",
   formspree: "https://formspree.io/f/myzyavye",
 };
 
-export const pillars = [
+export type Tool = {
+  name: string;
+  text: string;
+  stack: string;
+  visual: "stats" | "app" | "nuit" | "motion" | "ia";
+};
+
+export const tools: Tool[] = [
   {
-    n: "01",
-    title: "Idées & concepts de contenu",
-    text: "Des concepts marketing pour TikTok et les réseaux : hooks, formats, séries, scripts. Je pense l'idée, je la briefe aux créateurs, je regarde ce qui marche et j'itère.",
+    name: "Le tableau des stats",
+    text: "Chaque vidéo de chaque créateur, ses vues jour après jour, la pub mise à part. On voit vite quelle idée perce et laquelle s'essouffle.",
+    stack: "Next.js · Supabase · Vercel",
+    visual: "stats",
   },
   {
-    n: "02",
-    title: "Motion & IA générative",
-    text: "Des vidéos motion design écrites en code, des visuels et des prompts d'images IA, des prototypes qu'on peut filmer. L'idée prend forme vite, et se décline facilement.",
+    name: "L'app des créateurs",
+    text: "Chaque créateur y trouve ses idées de la semaine, les images à glisser dans ses vidéos et ses propres chiffres.",
+    stack: "Next.js · Supabase",
+    visual: "app",
   },
   {
-    n: "03",
-    title: "Outils & automatisation",
-    text: "Les outils internes qui font tourner une équipe de contenu : analytics, tracking, scheduling, et des agents qui récupèrent les stats et écrivent les récaps.",
+    name: "Les agents de nuit",
+    text: "Pendant la nuit, ils ouvrent les comptes, relèvent les chiffres et préparent le récap du lundi. Le matin, tout est là.",
+    stack: "Playwright · Node.js · agents IA",
+    visual: "nuit",
+  },
+  {
+    name: "Le motion en code",
+    text: "Des vidéos de présentation écrites en React, aux couleurs de la marque. Changer un texte ou une couleur, c'est changer un paramètre. Le film en haut de cette page est fait de la même façon.",
+    stack: "Remotion · React · TypeScript",
+    visual: "motion",
+  },
+  {
+    name: "Les personas IA",
+    text: "Des personnages et des vidéos générés par IA, pour la pub et pour tester une idée. Tout le travail est de les rendre vraisemblables.",
+    stack: "Image et vidéo générative",
+    visual: "ia",
   },
 ];
 
-export type Project = {
-  name: string;
-  kind: string;
-  text: string;
-  stack: string[];
-  visual: "ideas" | "tools" | "motion";
-};
+// Le générique : le même nom revient à chaque ligne
+export const roles = ["Idées de vidéos", "Direction des créateurs", "Développement", "Motion design et IA"];
 
-export const projects: Project[] = [
-  {
-    name: "Stratégie de contenu social",
-    kind: "Marketing créatif · TikTok",
-    text: "Des concepts vidéo en continu pour une app grand public : trouver l'angle, écrire le hook, adapter l'idée à chaque créateur, analyser les performances et doubler sur ce qui fonctionne.",
-    stack: ["Concepts", "Hooks & scripts", "Direction créateurs"],
-    visual: "ideas",
-  },
-  {
-    name: "Outils internes",
-    kind: "Analytics · tracking · scheduling",
-    text: "Les outils qui font tourner une équipe de contenu : suivi des performances sur TikTok, YouTube et Instagram, tracking de la production, planning des publications, récaps qui s'écrivent seuls.",
-    stack: ["Next.js", "Supabase", "Playwright", "Agents IA"],
-    visual: "tools",
-  },
-  {
-    name: "Motion design en code",
-    kind: "Vidéos de présentation d'app",
-    text: "Des vidéos écrites en React et rendues en 1080×1920 à 60 fps. Fidèles à la direction artistique de la marque, et déclinables en changeant un paramètre.",
-    stack: ["Remotion", "React", "TypeScript"],
-    visual: "motion",
-  },
+export const path = [
+  { when: "Formation", what: "Le Wagon Marseille, Ruby on Rails" },
+  { when: "Ensuite", what: "Sites WordPress et SEO" },
+  { when: "Puis", what: "React et Next.js" },
+  { when: "Aujourd'hui", what: "Entre marketing, code et IA" },
 ];
 
 export const archives = [
-  { name: "SailSession", year: "2021", text: "App de réservation de sorties en mer, projet de fin de formation au Wagon Marseille", stack: "Ruby on Rails" },
-  { name: "Averal Group", year: "2024", text: "Site vitrine d'entreprise", stack: "WordPress" },
-  { name: "Order From China", year: "2024", text: "Site de contenu SEO pour une app mobile", stack: "SEO" },
+  { name: "SailSession", year: "2021", text: "Réservation de sorties en mer, projet de fin du Wagon" },
+  { name: "Averal Group", year: "2024", text: "Site vitrine d'entreprise" },
+  { name: "Order From China", year: "2024", text: "Site de contenu SEO pour une app mobile" },
 ];
 
 export const stack = [
-  { group: "Créa & marketing", items: ["Concepts TikTok", "Hooks & scripts", "Figma", "IA générative (image & vidéo)"] },
-  { group: "Front", items: ["TypeScript", "React", "Next.js", "Astro", "Tailwind"] },
-  { group: "Back & data", items: ["Node.js", "Supabase", "PostgreSQL", "Ruby on Rails"] },
-  { group: "Motion & automatisation", items: ["Remotion", "Playwright", "Agents IA", "Vercel"] },
+  { group: "Créa", items: "Idées TikTok, scripts, Figma, IA générative" },
+  { group: "Front", items: "TypeScript, React, Next.js, Astro, Tailwind" },
+  { group: "Back et data", items: "Node.js, Supabase, PostgreSQL, Ruby on Rails" },
+  { group: "Motion et automatisation", items: "Remotion, Playwright, agents IA, Vercel" },
 ];
