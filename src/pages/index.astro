@@ -4,8 +4,9 @@ import ToolVisual from "../components/ToolVisual.astro";
 import { site, tools, roles, path, archives, stack } from "../data/site";
 import { scenes, cast } from "../data/scenes";
 
-const chapters = ["L'idée", "Le tournage", "Les chiffres", "La version B"];
-const short = ["L'idée", "Tournage", "Chiffres", "Version B"];
+const chapters = ["L'idée", "Les visuels", "L'équipe", "Les chiffres", "La version B"];
+const short = ["Idée", "Visuels", "Équipe", "Chiffres", "Version B"];
+const replies = ["Ce soir", "Ok", "Tournée", "Merci"];
 const versions = [
   ["B", "Inès", "… vs ce que ma mère a compris"],
   ["C", "Sami", "… vs ce que mon pote a retenu"],
@@ -44,7 +45,7 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
 
     <section class="film-wrap wrap" aria-label="Le film" data-reveal style="--rd:.24s">
       <div class="film" id="film" role="img"
-        aria-label="Film en boucle : une idée de vidéo sort du fil TikTok, quatre créateurs la tournent, leurs vues montent, une vidéo perce, et l'idée revient en version B, C et D.">
+        aria-label="Film en boucle, avec des chiffres et des prénoms inventés : une idée de vidéo sort du fil TikTok, Florent fabrique les visuels (conversation, persona en IA, notification, motion), envoie le brief à la squad de créateurs, les paie et recrute, lit les vues relevées la nuit, met une vidéo en pause et une autre en pub, puis refait l'idée en version B, C et D.">
         <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
         <div class="chap" aria-hidden="true">
@@ -52,64 +53,106 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
             <div class="kw"><span><em class="mono">0{i + 1}</em>{w}</span></div>
           ))}
         </div>
+        <p class="demo mono" aria-hidden="true">Démo<span> · prénoms et chiffres inventés</span></p>
 
-        <p class="demo mono" aria-hidden="true">Démo<span> · chiffres inventés</span></p>
+        <div class="cam" aria-hidden="true">
+          <div class="glow"></div>
 
-        <div class="cam">
-        <div class="glow" aria-hidden="true"></div>
-        <div class="feed" aria-hidden="true">
-          <div class="ph-body">
-            <div class="ph-screen">
-              <div class="feed-strip">
-                {[2, 1, 0, 3].map((i) => <Fragment set:html={scenes[i]} />)}
-              </div>
-              <span class="island"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" aria-hidden="true">
-          <p class="mono card-label">Nouvelle idée</p>
-          <p class="card-text"><span class="typed"></span><span class="caret"></span></p>
-        </div>
-
-        {scenes.map((s, i) => (
-          <div class="ph" data-i={i} aria-hidden="true">
+          <!-- 1 et 2 : le fil, puis l'écran de conversation fabriqué pour la vidéo -->
+          <div class="feed">
             <div class="ph-body">
               <div class="ph-screen">
-                <Fragment set:html={s} />
+                <div class="feed-strip">
+                  {[2, 1, 0, 3].map((i) => <Fragment set:html={scenes[i]} />)}
+                </div>
+                <div class="conv">
+                  <div class="conv-h"><span class="conv-av" set:html={scenes[0]} /><b>Jade</b></div>
+                  <p class="bub them">Alors ce premier date&nbsp;?</p>
+                  <p class="bub me">Trop bien, on a parlé pendant 3&nbsp;h</p>
+                  <p class="bub think">elle a parlé pendant 3&nbsp;h</p>
+                </div>
                 <span class="island"></span>
-                <span class="ph-rec"></span>
-                <span class="ph-rail">
-                  <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
-                  <svg viewBox="0 0 24 24"><path d="M4 11.5C4 7.4 7.6 4 12 4s8 3.4 8 7.5S16.4 19 12 19c-1.2 0-2.3-.2-3.3-.6L5 20l1-3.3C4.7 15.4 4 13.5 4 11.5z" /></svg>
-                  <svg viewBox="0 0 24 24"><path d="M14 5l7 7-7 7v-4c-5 0-8 1.5-10 5 .5-5.5 3.5-9.5 10-10V5z" /></svg>
-                </span>
-                <span class="ph-views"><b>0</b><small>vues</small></span>
-                <span class="ph-prog"><i></i></span>
-                <span class="ph-tag"></span>
-                <i class="sweep"></i>
               </div>
             </div>
-            <span class="ph-label mono">{cast[i]}</span>
           </div>
-        ))}
 
-        <div class="burst" aria-hidden="true"><i></i><i></i></div>
-        <div class="flag" aria-hidden="true">Celle-là perce</div>
+          <div class="card idea">
+            <p class="mono card-label">Nouvelle idée</p>
+            <p class="card-text"><span class="typed"></span><span class="caret"></span></p>
+          </div>
 
-        <div class="card edit" aria-hidden="true">
-          <p class="mono card-label">Version B</p>
-          <p class="card-text">Ce que je dis au premier date vs ce que <span class="old"><b>je pense vraiment</b><i></i></span> <span class="new"></span><span class="caret"></span></p>
-        </div>
+          <div class="persona">
+            <div class="persona-img"><Fragment set:html={scenes[0]} /><i class="veil"></i><i class="scan"></i></div>
+            <span class="chip">Persona IA</span>
+          </div>
+          <div class="card notif">
+            <span class="notif-ic"></span>
+            <span><b>Jade</b><small>Alors ce premier date&nbsp;?</small></span>
+          </div>
+          <div class="card tl">
+            <p class="mono card-label">Motion en code</p>
+            <div class="tl-tracks"><i style="--l:0%;--w:38%"></i><i style="--l:22%;--w:52%"></i><i style="--l:8%;--w:30%"></i><b class="tl-head"></b></div>
+          </div>
 
-        <div class="card list" aria-hidden="true">
-          <p class="mono card-label">La semaine suivante</p>
-          {versions.map(([v, who, txt]) => (
-            <p class="row"><b>{v}</b><span>{txt}<small>{who}</small></span></p>
+          <!-- 3 : la squad -->
+          <svg class="links" width="100%" height="100%"><path /><path /><path /><path /></svg>
+          <div class="card chat">
+            <p class="mono card-label">Squad · brief de la semaine</p>
+            <p class="bub out">Hello nouvelle idée pour toi<br />Le script et les visuels sont dans l'app</p>
+          </div>
+          {cast.map((n, i) => (
+            <div class="av">
+              <span class="av-img" set:html={scenes[i]} />
+              <span class="av-name mono">{n}</span>
+              <span class="reply">{replies[i]}</span>
+            </div>
           ))}
-        </div>
+          <div class="av recruit">
+            <span class="av-img" set:html={scenes[1]} />
+            <span class="reply">Nouvelle recrue</span>
+          </div>
+          <span class="chip pay">Paiement envoyé</span>
 
+          <!-- 4 : les chiffres -->
+          <span class="chip night"><i></i><span class="night-a">Relevé de la nuit</span><span class="night-b">Revue de la semaine</span></span>
+
+          {scenes.map((s, i) => (
+            <div class="ph" data-i={i}>
+              <div class="ph-body">
+                <div class="ph-screen">
+                  <Fragment set:html={s} />
+                  <span class="island"></span>
+                  <span class="ph-rec"></span>
+                  <span class="ph-rail">
+                    <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+                    <svg viewBox="0 0 24 24"><path d="M4 11.5C4 7.4 7.6 4 12 4s8 3.4 8 7.5S16.4 19 12 19c-1.2 0-2.3-.2-3.3-.6L5 20l1-3.3C4.7 15.4 4 13.5 4 11.5z" /></svg>
+                    <svg viewBox="0 0 24 24"><path d="M14 5l7 7-7 7v-4c-5 0-8 1.5-10 5 .5-5.5 3.5-9.5 10-10V5z" /></svg>
+                  </span>
+                  <span class="ph-views"><b>0</b><small>vues</small></span>
+                  <span class="ph-prog"><i></i></span>
+                  <span class="ph-tag"></span>
+                  <span class="ph-state"></span>
+                  <i class="sweep"></i>
+                </div>
+              </div>
+              <span class="ph-label mono">{cast[i]}</span>
+            </div>
+          ))}
+
+          <div class="burst"><i></i><i></i></div>
+          <div class="flag">Celle-là perce</div>
+
+          <!-- 5 : la version B -->
+          <div class="card edit">
+            <p class="mono card-label">Version B</p>
+            <p class="card-text">Ce que je dis au premier date vs ce que <span class="old"><b>je pense vraiment</b><i></i></span> <span class="new"></span><span class="caret"></span></p>
+          </div>
+          <div class="card list">
+            <p class="mono card-label">La semaine suivante</p>
+            {versions.map(([v, who, txt]) => (
+              <p class="row"><b>{v}</b><span>{txt}<small>{who}</small></span></p>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -119,7 +162,7 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
         </button>
         <ol class="chapters">
           {short.map((w, i) => (
-            <li><button type="button" data-ch={i}><span class="bar"><i></i></span><span class="mono">{w}</span></button></li>
+            <li><button type="button" data-ch={i} aria-label={`Aller au chapitre ${chapters[i]}`}><span class="bar"><i></i></span><span class="mono">{w}</span></button></li>
           ))}
         </ol>
       </div>
@@ -593,6 +636,307 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     z-index: 6;
   }
 
+  /* Acte 2 : l'écran de conversation fabriqué pour la vidéo */
+  .conv {
+    position: absolute;
+    inset: 0;
+    background: #f4f6f5;
+    color: #121514;
+    padding: 40% 7% 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55em;
+    font-size: 0.82em;
+    opacity: 0;
+  }
+  .conv-h {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 19%;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5em;
+    padding: 0 7% 0.7em;
+    background: #fff;
+    border-bottom: 1px solid #e3e7e5;
+    font-size: 1.05em;
+  }
+  .conv-av {
+    width: 1.9em;
+    height: 1.9em;
+    border-radius: 50%;
+    overflow: hidden;
+    flex: none;
+  }
+  .conv-av :global(.sc),
+  .av-img :global(.sc),
+  .persona-img :global(.sc) {
+    position: absolute;
+    inset: 0;
+  }
+  .conv-av,
+  .av-img,
+  .persona-img {
+    position: relative;
+  }
+  .bub {
+    margin: 0;
+    max-width: 82%;
+    padding: 0.5em 0.75em;
+    border-radius: 1.1em;
+    line-height: 1.3;
+    font-weight: 500;
+    opacity: 0;
+  }
+  .bub.them {
+    background: #fff;
+    border-bottom-left-radius: 0.3em;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+  .bub.me {
+    align-self: flex-end;
+    background: #1d8a4f;
+    color: #fff;
+    border-bottom-right-radius: 0.3em;
+  }
+  .bub.think {
+    align-self: flex-end;
+    background: transparent;
+    color: #5d6561;
+    border: 1.5px dashed #b9c1bc;
+    font-style: italic;
+  }
+
+  .persona {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    z-index: 4;
+  }
+  .persona-img {
+    display: block;
+    aspect-ratio: 3 / 4;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .veil {
+    position: absolute;
+    inset: 0;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+      var(--bg-2);
+    transform-origin: 50% 0;
+  }
+  .scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .chip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    background: var(--card);
+    color: var(--card-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .persona .chip {
+    left: 50%;
+    bottom: -12px;
+    transform: translateX(-50%);
+    color: var(--accent);
+  }
+  .notif {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    font-size: 14px;
+    border-radius: 18px;
+  }
+  .notif-ic {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #2a2f2d, #0b0d0c);
+  }
+  .notif small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .tl {
+    padding: 12px 14px 14px;
+  }
+  .tl-tracks {
+    position: relative;
+    display: grid;
+    gap: 7px;
+  }
+  .tl-tracks i {
+    display: block;
+    height: 9px;
+    margin-left: var(--l);
+    width: var(--w);
+    border-radius: 3px;
+    background: var(--accent);
+    opacity: 0.85;
+    transform-origin: left;
+  }
+  .tl-tracks i:nth-child(2) {
+    background: #d9739f;
+  }
+  .tl-tracks i:nth-child(3) {
+    background: #6f9fd8;
+  }
+  .tl-head {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: 0;
+    width: 2px;
+    background: var(--ink);
+  }
+
+  /* Acte 3 : la squad */
+  .links {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .links path {
+    fill: none;
+    stroke: var(--mark);
+    stroke-width: 1.2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .chat {
+    font-size: 15px;
+  }
+  .bub.out {
+    opacity: 1;
+    max-width: none;
+    background: var(--accent);
+    color: #fff;
+    border-bottom-right-radius: 0.3em;
+    font-weight: 500;
+  }
+  .av {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    z-index: 3;
+  }
+  .av-img {
+    display: block;
+    width: var(--avs, 84px);
+    height: var(--avs, 84px);
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: var(--shadow), 0 0 0 3px var(--card);
+  }
+  .recruit .av-img {
+    box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .av-name {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .reply {
+    background: var(--card);
+    color: var(--card-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent);
+    opacity: 0;
+  }
+  .recruit .reply {
+    color: var(--accent);
+  }
+  .pay {
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    opacity: 0;
+    z-index: 4;
+  }
+  .pay::before,
+  .night i {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Acte 4 : relevé et revue */
+  .night {
+    left: 0;
+    top: 0;
+    opacity: 0;
+    z-index: 5;
+  }
+  .night > span {
+    transition: none;
+  }
+  .night {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    column-gap: 8px;
+  }
+  .night i {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .night-a,
+  .night-b {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .ph-state {
+    position: absolute;
+    top: 9%;
+    left: 8%;
+    padding: 0.3em 0.7em;
+    border-radius: 99px;
+    font-size: max(11px, 0.8em);
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.92);
+    color: #121514;
+    opacity: 0;
+    white-space: nowrap;
+  }
+  .ph-state.pub {
+    background: #45c07a;
+    color: #0b1410;
+  }
+
   .cam {
     position: absolute;
     inset: 0;
@@ -690,7 +1034,7 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
   .chapters {
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 8px;
     list-style: none;
     margin: 0;
@@ -729,6 +1073,18 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     font-size: 11px;
     letter-spacing: 0.03em;
     white-space: nowrap;
+  }
+  @media (max-width: 520px) {
+    .chapters {
+      gap: 5px;
+    }
+    .chapters .mono {
+      font-size: 9.5px;
+      letter-spacing: 0;
+    }
+    .controls {
+      gap: 10px;
+    }
   }
   .film-note {
     margin: 12px 0 0;
