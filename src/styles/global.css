@@ -1,32 +1,44 @@
 :root {
-  --bg: #f4f1ea;
-  --bg-2: #ebe6db;
-  --ink: #151413;
-  --ink-2: #57524a;
-  --line: #d6cfc1;
-  --accent: #ff4d2e;
-  --accent-ink: #ffffff;
-  --card: #fbf9f4;
+  /* Un plateau de tournage gris, une seule couleur : le vert de l'incrustation, en sourdine */
+  --bg: #eceeec;
+  --bg-2: #e2e5e2;
+  --ink: #121514;
+  --muted: #5d6561;
+  --line: #c9cec9;
+  --mark: #9aa39d;
+  --accent: #1d8a4f;
+  --card: #ffffff;
+  --card-ink: #121514;
+  --night: #121514;
+  --night-ink: #eceeec;
+  --night-muted: #8d9691;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 24px 48px -28px rgba(18, 21, 20, 0.45);
+  --rec: #ff453a;
 
   --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
   --font-body: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --gutter: clamp(16px, 4vw, 48px);
-  --max: 1200px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --max: 1280px;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121110;
-    --bg-2: #1b1a18;
-    --ink: #f1ede4;
-    --ink-2: #a39d92;
-    --line: #2e2b27;
-    --accent: #ff6a4d;
-    --accent-ink: #121110;
-    --card: #181715;
+    --bg: #0f1211;
+    --bg-2: #161a18;
+    --ink: #e8ebe9;
+    --muted: #8f9893;
+    --line: #2a302d;
+    --mark: #3b433f;
+    --accent: #45c07a;
+    --card: #1b201e;
+    --card-ink: #eef1ef;
+    --night: #080a09;
+    --night-ink: #e8ebe9;
+    --night-muted: #7f8883;
+    --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 24px 48px -24px rgba(0, 0, 0, 0.8);
   }
 }
 
@@ -63,7 +75,7 @@ a {
 
 ::selection {
   background: var(--accent);
-  color: var(--accent-ink);
+  color: #fff;
 }
 
 .wrap {
@@ -75,41 +87,250 @@ a {
 
 .mono {
   font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.02em;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.section {
-  padding: clamp(72px, 12vw, 140px) 0;
-  border-top: 1px solid var(--line);
-}
-
-.section-head {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-bottom: clamp(36px, 6vw, 64px);
-}
-
-.section-head h2 {
+.display {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(36px, 6vw, 72px);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
 }
 
-.section-head .mono {
-  color: var(--accent);
+/* Le plateau : la lumière tombe doucement vers les bords */
+.plate {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 45%, color-mix(in srgb, var(--bg) 70%, #fff 30%), transparent 75%),
+    var(--bg);
+  overflow: clip;
+}
+@media (prefers-color-scheme: dark) {
+  .plate {
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 45%, #18201c, transparent 75%),
+      var(--bg);
+  }
+}
+
+/* Croix de suivi */
+.marker {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+}
+.marker::before,
+.marker::after {
+  content: "";
+  position: absolute;
+  background: var(--mark);
+}
+.marker::before {
+  left: 0;
+  right: 0;
+  top: 6px;
+  height: 1px;
+}
+.marker::after {
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 1px;
+}
+
+/* Les plans des créateurs : des couches floues qui bougent comme une vidéo filmée à la main */
+.sc {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--base);
+  container-type: inline-size;
+}
+.sc > * {
+  position: absolute;
+  pointer-events: none;
+  animation-play-state: paused;
+}
+.sc .sc-bokeh b {
+  animation-play-state: paused;
+}
+.live .sc > *,
+.live .sc .sc-bokeh b {
+  animation-play-state: running;
+}
+/* Fond : la couche la plus lointaine, elle bouge à peine */
+.sc-bg {
+  inset: -8%;
+  background: var(--bg-grad);
+  --k: 0.5;
+  animation: sc-hand 7s ease-in-out infinite alternate;
+}
+/* La lumière principale respire et se déplace lentement */
+.sc-light {
+  inset: -20%;
+  background: var(--light);
+  mix-blend-mode: screen;
+  animation: sc-light 9s ease-in-out infinite alternate;
+}
+/* Lumières floues : disques un peu plus clairs au bord, comme un vrai bokeh */
+.sc-bokeh {
+  inset: -6%;
+  --k: 1;
+  animation: sc-hand 7s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+}
+.sc-bokeh b {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--c), 0.3) 0%,
+    rgba(var(--c), 0.38) 56%,
+    rgba(var(--c), 0.62) 65%,
+    rgba(var(--c), 0) 72%
+  );
+  filter: blur(1.4px);
+  opacity: calc(var(--o) * 0.8);
+  animation: sc-drift var(--d) ease-in-out infinite alternate;
+}
+/* La personne, la plus proche : elle bouge le plus, et parle */
+.sc-subj {
+  inset: -4%;
+  --k: 1.7;
+  animation: sc-hand 7s ease-in-out infinite alternate;
+}
+.sc-subj svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(3.5px);
+  transform-origin: 50% 90%;
+  animation: sc-talk 2.6s ease-in-out infinite;
+  animation-play-state: inherit;
+}
+/* Reflet sur la vitre du téléphone */
+.sc-glass {
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.05) 100%);
+}
+/* Grain qui scintille, comme une image de capteur */
+.sc-grain {
+  inset: -50%;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: sc-grain 0.5s steps(4) infinite;
+}
+
+@keyframes sc-hand {
+  0% { transform: translate(calc(var(--k) * -1.2%), calc(var(--k) * 0.6%)) rotate(calc(var(--k) * -0.3deg)); }
+  35% { transform: translate(calc(var(--k) * 0.8%), calc(var(--k) * -0.9%)) rotate(calc(var(--k) * 0.2deg)); }
+  70% { transform: translate(calc(var(--k) * -0.4%), calc(var(--k) * 1%)) rotate(calc(var(--k) * 0.35deg)); }
+  100% { transform: translate(calc(var(--k) * 1.2%), calc(var(--k) * -0.4%)) rotate(calc(var(--k) * -0.15deg)); }
+}
+@keyframes sc-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(var(--dx), var(--dy)) scale(1.08); }
+}
+@keyframes sc-light {
+  0% { transform: translate(-3%, 2%) scale(1); opacity: 0.85; }
+  50% { opacity: 1; }
+  100% { transform: translate(4%, -3%) scale(1.08); opacity: 0.75; }
+}
+@keyframes sc-talk {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  20% { transform: translateY(-0.6%) rotate(-1.2deg); }
+  45% { transform: translateY(0.3%) rotate(0.8deg); }
+  70% { transform: translateY(-0.4%) rotate(-0.5deg); }
+}
+@keyframes sc-grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-6%, 4%); }
+  50% { transform: translate(5%, -7%); }
+  75% { transform: translate(-3%, -4%); }
+  100% { transform: translate(7%, 5%); }
+}
+@keyframes sc-neon {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 1; }
+  42% { opacity: 0.55; }
+  43% { opacity: 1; }
+  77% { opacity: 0.9; }
+  78% { opacity: 0.5; }
+  80% { opacity: 1; }
+}
+
+/* Chambre, lampe de chevet */
+.sc-0 {
+  --base: #3a2a30;
+  --subj: rgba(26, 16, 20, 0.94);
+  --rim: rgba(255, 190, 120, 0.6);
+  --bg-grad: linear-gradient(180deg, #43333a 0%, #7a5649 55%, #3a2a2a 100%);
+  --light: radial-gradient(38% 30% at 90% 40%, rgba(255, 176, 100, 0.85), transparent 72%),
+    radial-gradient(30% 20% at 10% 75%, rgba(255, 120, 90, 0.18), transparent 75%);
+}
+/* Voiture, la nuit */
+.sc-1 {
+  --base: #13223f;
+  --subj: rgba(7, 11, 20, 0.95);
+  --rim: rgba(140, 190, 255, 0.55);
+  --bg-grad: linear-gradient(180deg, #16284a 0%, #1c3561 45%, #0b1222 100%);
+  --light: radial-gradient(40% 22% at 30% 18%, rgba(255, 170, 90, 0.35), transparent 75%),
+    radial-gradient(35% 25% at 80% 70%, rgba(80, 130, 255, 0.22), transparent 75%);
+}
+/* Rue, enseigne au néon */
+.sc-2 {
+  --base: #2a0f2d;
+  --subj: rgba(19, 7, 23, 0.95);
+  --rim: rgba(255, 120, 190, 0.65);
+  --rimx: 40%;
+  --bg-grad: linear-gradient(180deg, #3a1638 0%, #2a0f2d 55%, #12070f 100%);
+  --light: radial-gradient(34% 22% at 14% 20%, rgba(255, 70, 160, 0.75), transparent 72%),
+    radial-gradient(26% 16% at 88% 32%, rgba(80, 220, 255, 0.35), transparent 75%);
+}
+.sc-2 .sc-light {
+  animation: sc-light 9s ease-in-out infinite alternate, sc-neon 3.7s linear infinite;
+}
+/* Cuisine, en plein jour */
+.sc-3 {
+  --base: #c9d3ce;
+  --subj: rgba(50, 62, 58, 0.9);
+  --rim: rgba(255, 255, 240, 0.7);
+  --bg-grad: linear-gradient(180deg, #dfe6e1 0%, #c3cfca 55%, #8e9c97 100%);
+  --light: radial-gradient(36% 28% at 84% 18%, rgba(255, 253, 240, 0.95), transparent 72%),
+    radial-gradient(40% 20% at 10% 70%, rgba(214, 140, 100, 0.22), transparent 75%);
+}
+.sc-3 .sc-bokeh,
+.sc-3 .sc-light {
+  mix-blend-mode: soft-light;
+}
+
+/* Apparitions au défilement */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s),
+    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s);
+}
+.js [data-reveal].in {
+  opacity: 1;
+  transform: none;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 22px;
+  padding: 12px 22px;
   border-radius: 999px;
   background: var(--ink);
   color: var(--bg);
@@ -118,24 +339,6 @@ a {
   font-size: 15px;
   border: 0;
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.btn:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
-  transform: translateY(-2px);
-}
-
-.btn.ghost {
-  background: transparent;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--ink);
-}
-
-.btn.ghost:hover {
-  background: var(--ink);
-  color: var(--bg);
 }
 
 :focus-visible {
@@ -152,5 +355,9 @@ a {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
 }

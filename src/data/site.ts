@@ -2,44 +2,26 @@ export const site = {
   name: "Florent Astier",
   role: "Creative Technologist",
   city: "Nîmes",
-  title: "Florent Astier — Creative Technologist · idées marketing, motion design & IA",
+  title: "Florent Astier · vidéos TikTok, créateurs, code et IA pour Ghosted",
   description:
-    "Florent Astier, Creative Technologist basé à Nîmes. Je trouve les idées de contenu et je code ce qu'il faut pour les sortir : concepts marketing pour les réseaux sociaux, motion design, outils pour créateurs, IA générative et automatisation.",
+    "Florent Astier, basé à Nîmes. Je fais grandir Ghosted, une app de rencontre, avec des vidéos TikTok : je trouve les idées, je fais les visuels, je dirige les créateurs, je lis les chiffres et je refais mieux. Et je code les outils qui vont avec.",
   github: "https://github.com/Phlaurands",
   formspree: "https://formspree.io/f/myzyavye",
 };
-
-export const pillars = [
-  {
-    n: "01",
-    title: "Idées & concepts de contenu",
-    text: "Des concepts marketing pour TikTok et les réseaux : hooks, formats, séries, scripts. Je pense l'idée, je la briefe aux créateurs, je regarde ce qui marche et j'itère.",
-  },
-  {
-    n: "02",
-    title: "Motion & IA générative",
-    text: "Des vidéos motion design écrites en code, des visuels et des prompts d'images IA, des prototypes qu'on peut filmer. L'idée prend forme vite, et se décline facilement.",
-  },
-  {
-    n: "03",
-    title: "Outils & automatisation",
-    text: "Les outils internes qui font tourner une équipe de contenu : analytics, tracking, scheduling, et des agents qui récupèrent les stats et écrivent les récaps.",
-  },
-];
 
 export type Project = {
   name: string;
   kind: string;
   text: string;
   stack: string[];
-  visual: "ideas" | "tools" | "motion";
+  visual: "ideas" | "tools" | "motion" | "ia";
 };
 
 export const projects: Project[] = [
   {
     name: "Stratégie de contenu social",
     kind: "Marketing créatif · TikTok",
-    text: "Des concepts vidéo en continu pour une app grand public : trouver l'angle, écrire le hook, adapter l'idée à chaque créateur, analyser les performances et doubler sur ce qui fonctionne.",
+    text: "Des concepts vidéo en continu pour Ghosted, une app de rencontre : trouver l'angle, écrire le hook, adapter l'idée à chaque créateur, analyser les performances et doubler sur ce qui fonctionne.",
     stack: ["Concepts", "Hooks & scripts", "Direction créateurs"],
     visual: "ideas",
   },
@@ -57,17 +39,34 @@ export const projects: Project[] = [
     stack: ["Remotion", "React", "TypeScript"],
     visual: "motion",
   },
+  {
+    name: "Personas IA",
+    kind: "Image et vidéo générative",
+    text: "Des personnages et des vidéos générés par IA, qui ont l'air d'avoir été pris au téléphone. Le visage, la lumière, le cadrage : tout doit passer pour vrai.",
+    stack: ["Image générative", "Vidéo générative", "Direction photo"],
+    visual: "ia",
+  },
+];
+
+// Le générique : le même nom revient à chaque ligne
+export const roles = ["Idées de vidéos", "Direction des créateurs", "Développement", "Motion design et IA"];
+
+export const path = [
+  { when: "Formation", what: "Le Wagon Marseille, Ruby on Rails" },
+  { when: "Ensuite", what: "Sites WordPress et SEO" },
+  { when: "Puis", what: "React et Next.js" },
+  { when: "Aujourd'hui", what: "Entre marketing, code et IA" },
 ];
 
 export const archives = [
-  { name: "SailSession", year: "2021", text: "App de réservation de sorties en mer, projet de fin de formation au Wagon Marseille", stack: "Ruby on Rails" },
-  { name: "Averal Group", year: "2024", text: "Site vitrine d'entreprise", stack: "WordPress" },
-  { name: "Order From China", year: "2024", text: "Site de contenu SEO pour une app mobile", stack: "SEO" },
+  { name: "SailSession", year: "2021", text: "Réservation de sorties en mer, projet de fin du Wagon" },
+  { name: "Averal Group", year: "2024", text: "Site vitrine d'entreprise" },
+  { name: "Order From China", year: "2024", text: "Site de contenu SEO pour une app mobile" },
 ];
 
 export const stack = [
-  { group: "Créa & marketing", items: ["Concepts TikTok", "Hooks & scripts", "Figma", "IA générative (image & vidéo)"] },
-  { group: "Front", items: ["TypeScript", "React", "Next.js", "Astro", "Tailwind"] },
-  { group: "Back & data", items: ["Node.js", "Supabase", "PostgreSQL", "Ruby on Rails"] },
-  { group: "Motion & automatisation", items: ["Remotion", "Playwright", "Agents IA", "Vercel"] },
+  { group: "Créa", items: "Idées TikTok, scripts, Figma, IA générative" },
+  { group: "Front", items: "TypeScript, React, Next.js, Astro, Tailwind" },
+  { group: "Back et data", items: "Node.js, Supabase, PostgreSQL, Ruby on Rails" },
+  { group: "Motion et automatisation", items: "Remotion, Playwright, agents IA, Vercel" },
 ];
