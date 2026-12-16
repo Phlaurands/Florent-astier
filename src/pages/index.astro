@@ -32,17 +32,17 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
 
     <section class="hero wrap">
       <div>
-        <p class="mono kicker">Nîmes · contenu, code et IA</p>
-        <h1 class="display">Florent Astier</h1>
+        <p class="mono kicker" data-reveal>Nîmes · contenu, code et IA</p>
+        <h1 class="display" data-reveal style="--rd:.08s">Florent Astier</h1>
       </div>
-      <p class="lede">
+      <p class="lede" data-reveal style="--rd:.16s">
         Je fais grandir une app grand public avec des vidéos TikTok. Je trouve les idées, je dirige les
         créateurs qui les tournent, je lis les chiffres chaque semaine et je refais une meilleure version.
         Et je code les outils qui font tourner tout ça.
       </p>
     </section>
 
-    <section class="film-wrap wrap" aria-label="Le film">
+    <section class="film-wrap wrap" aria-label="Le film" data-reveal style="--rd:.24s">
       <div class="film" id="film" role="img"
         aria-label="Film en boucle : une idée de vidéo sort du fil TikTok, quatre créateurs la tournent, leurs vues montent, une vidéo perce, et l'idée revient en version B, C et D.">
         <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -53,6 +53,10 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
           ))}
         </div>
 
+        <p class="demo mono" aria-hidden="true">Démo<span> · chiffres inventés</span></p>
+
+        <div class="cam">
+        <div class="glow" aria-hidden="true"></div>
         <div class="feed" aria-hidden="true">
           <div class="ph-body">
             <div class="ph-screen">
@@ -84,12 +88,14 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
                 <span class="ph-views"><b>0</b><small>vues</small></span>
                 <span class="ph-prog"><i></i></span>
                 <span class="ph-tag"></span>
+                <i class="sweep"></i>
               </div>
             </div>
             <span class="ph-label mono">{cast[i]}</span>
           </div>
         ))}
 
+        <div class="burst" aria-hidden="true"><i></i><i></i></div>
         <div class="flag" aria-hidden="true">Celle-là perce</div>
 
         <div class="card edit" aria-hidden="true">
@@ -104,7 +110,7 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
           ))}
         </div>
 
-        <div class="iris" aria-hidden="true"></div>
+        </div>
       </div>
 
       <div class="controls">
@@ -124,13 +130,13 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
   <section id="outils" class="plate tools">
     {toolMarks.map(([x, y]) => <span class="marker" style={`left:${x}%;top:${y}%`} />)}
     <div class="wrap">
-      <p class="mono kicker">Les coulisses</p>
-      <h2 class="display tools-h">Ce que j'ai codé pour que ça tourne</h2>
+      <p class="mono kicker" data-reveal>Les coulisses</p>
+      <h2 class="display tools-h" data-reveal style="--rd:.08s">Ce que j'ai codé pour que ça tourne</h2>
       <div class="tool-list">
         {tools.map((t, i) => (
           <article class={`tool ${i % 2 ? "flip" : ""}`}>
-            <div class="tool-visual"><ToolVisual kind={t.visual} /></div>
-            <div class="tool-text">
+            <div class="tool-visual" data-reveal><ToolVisual kind={t.visual} /></div>
+            <div class="tool-text" data-reveal style="--rd:.12s">
               <p class="mono tool-n">0{i + 1}</p>
               <h3 class="display">{t.name}</h3>
               <p>{t.text}</p>
@@ -144,24 +150,24 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
 
   <section id="generique" class="credits">
     <div class="wrap">
-      <p class="mono credits-k">Générique</p>
+      <p class="mono credits-k" data-reveal>Générique</p>
       <dl class="roll">
-        {roles.map((r) => (
-          <div><dt>{r}</dt><dd>Florent Astier</dd></div>
+        {roles.map((r, i) => (
+          <div data-reveal style={`--rd:${0.08 * i}s`}><dt>{r}</dt><dd>Florent Astier</dd></div>
         ))}
       </dl>
-      <p class="three display">D'habitude, c'est le travail de trois personnes.</p>
+      <p class="three display" data-reveal>D'habitude, c'est le travail de trois personnes.</p>
 
       <div class="more">
-        <div>
+        <div data-reveal>
           <p class="mono credits-k">Parcours</p>
           <ul>{path.map((p) => <li><span>{p.when}</span>{p.what}</li>)}</ul>
         </div>
-        <div>
+        <div data-reveal style="--rd:.1s">
           <p class="mono credits-k">Avant</p>
           <ul>{archives.map((a) => <li><span>{a.name} · {a.year}</span>{a.text}</li>)}</ul>
         </div>
-        <div>
+        <div data-reveal style="--rd:.2s">
           <p class="mono credits-k">Outils</p>
           <ul>{stack.map((g) => <li><span>{g.group}</span>{g.items}</li>)}</ul>
         </div>
@@ -171,12 +177,12 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
 
   <section id="contact" class="contact">
     <div class="wrap contact-grid">
-      <div>
+      <div data-reveal>
         <h2 class="display">Écrire à Florent</h2>
         <p class="contact-lede">Un projet, une idée de vidéo, une question. Je réponds vite.</p>
         <a class="gh mono" href={site.github} rel="me noopener" target="_blank">GitHub ↗</a>
       </div>
-      <form action={site.formspree} method="POST" class="form">
+      <form action={site.formspree} method="POST" class="form" data-reveal style="--rd:.1s">
         <label><span class="mono">Nom</span><input type="text" name="name" autocomplete="name" required /></label>
         <label><span class="mono">Email</span><input type="email" name="email" autocomplete="email" required /></label>
         <label><span class="mono">Message</span><textarea name="message" rows="4" required></textarea></label>
@@ -191,8 +197,9 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
 </Base>
 
 <script>
-  import { startFilm } from "../scripts/film";
+  import { startFilm, startReveals } from "../scripts/film";
   startFilm();
+  startReveals();
 </script>
 
 <style>
@@ -216,17 +223,41 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     font-size: 15px;
   }
   nav a {
+    position: relative;
     text-decoration: none;
     color: var(--muted);
+    transition: color 0.25s ease;
+  }
+  nav a:not(.pill)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
   nav a:hover {
     color: var(--ink);
+  }
+  nav a:not(.pill):hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
   }
   .pill {
     color: var(--ink) !important;
     border: 1px solid var(--line);
     padding: 7px 16px;
     border-radius: 999px;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+  .pill:hover {
+    background: var(--ink);
+    color: var(--bg) !important;
+    border-color: var(--ink);
   }
 
   .kicker {
@@ -562,16 +593,61 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     z-index: 6;
   }
 
-  .iris {
+  .cam {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 0;
-    height: 0;
+    inset: 0;
+    transform-origin: 50% 55%;
+    will-change: transform, opacity;
+  }
+  .demo {
+    position: absolute;
+    right: clamp(28px, 3vw, 44px);
+    top: clamp(30px, 3vw, 44px);
+    margin: 0;
+    font-size: 10.5px;
+    color: var(--muted);
+    z-index: 5;
+  }
+  @media (max-width: 520px) {
+    .demo span {
+      display: none;
+    }
+  }
+  /* Le moment où une vidéo perce : un halo derrière, deux ondes */
+  .glow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    box-shadow: 0 0 0 4000px color-mix(in srgb, var(--bg-2) 70%, var(--bg));
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent);
+    opacity: 0;
     pointer-events: none;
-    z-index: 10;
+  }
+  .burst {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .burst i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 24%/14%;
+    border: 1.5px solid var(--accent);
+    opacity: 0;
+  }
+  .sweep {
+    position: absolute;
+    inset: -10% auto -10% 0;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: translateX(-130%) skewX(-12deg);
+    mix-blend-mode: overlay;
+    pointer-events: none;
   }
 
   /* Commandes */
@@ -581,7 +657,11 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     gap: 16px;
     margin-top: 14px;
   }
+  .play:hover {
+    transform: scale(1.06);
+  }
   .play {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     flex: none;
     width: 42px;
     height: 42px;
@@ -617,7 +697,11 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     padding: 0;
     min-width: 0;
   }
+  .chapters button:hover {
+    color: var(--ink);
+  }
   .chapters button {
+    transition: color 0.25s ease;
     width: 100%;
     background: none;
     border: 0;
@@ -670,6 +754,12 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     display: grid;
     gap: 28px;
     align-items: center;
+  }
+  .tool-visual {
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .tool:hover .tool-visual.in {
+    transform: translateY(-6px);
   }
   .tool-n {
     color: var(--accent);
@@ -806,6 +896,12 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
   .gh {
     color: var(--night-ink);
     text-decoration: none;
+    border-bottom: 1px solid #39403c;
+    padding-bottom: 3px;
+    transition: border-color 0.3s ease;
+  }
+  .gh:hover {
+    border-color: var(--night-ink);
   }
   .form {
     display: grid;
@@ -835,7 +931,12 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     outline: none;
     border-color: var(--accent);
   }
+  .send:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6);
+  }
   .send {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
     justify-self: start;
     background: var(--night-ink);
     color: var(--night);
