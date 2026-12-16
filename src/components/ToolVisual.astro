@@ -1,7 +1,7 @@
 ---
 import { scenes } from "../data/scenes";
 interface Props {
-  kind: "stats" | "app" | "nuit" | "motion" | "ia";
+  kind: "analyse" | "distribution" | "motion" | "ia";
 }
 const { kind } = Astro.props;
 
@@ -15,15 +15,22 @@ const curves = [
 const winner = "M0 155 C60 153 110 148 160 132 S240 70 280 44 S330 20 360 14";
 const days = ["L", "M", "M", "J", "V", "S", "D", "L", "M", "M", "J", "V", "S", "D"];
 const titles: Record<string, string> = {
-  stats: "Stats · vues par idée",
-  nuit: "agent de nuit",
+  analyse: "Vues par idée",
   motion: "Film.tsx",
 };
+
+// Distribution : un point, des fils, beaucoup d'écrans. Rien de l'interface.
+const mids = [0, 1, 2, 3, 4].map((i) => ({ x: 190, y: 31 + i * 52 }));
+const ends = mids.flatMap((m, i) => [0, 1, 2].map((k) => ({ x: 290 + k * 34 + (i % 2) * 12, y: m.y, d: i * 0.3 + k * 0.14 })));
+const spokes = mids.map((m) => `M36 135 C110 135 120 ${m.y} ${m.x} ${m.y}`);
+const twigs = mids.map((m) => `M${m.x} ${m.y} L280 ${m.y}`);
+const faces = [1, 2, 3, 4, 5, 6];
+
 ---
 
 <div class={`tv tv-${kind}`} aria-hidden="true">
   {
-    (kind === "stats" || kind === "nuit" || kind === "motion") && (
+    (kind === "analyse" || kind === "motion") && (
       <div class="win">
         <div class="chrome">
           <span class="dots"><i /><i /><i /></span>
@@ -31,7 +38,7 @@ const titles: Record<string, string> = {
           <span class="dots ghost"><i /><i /><i /></span>
         </div>
 
-        {kind === "stats" && (
+        {kind === "analyse" && (
           <div class="pane stats">
             <div class="legend">
               <span><i class="hi" />idée B</span>
@@ -58,27 +65,6 @@ const titles: Record<string, string> = {
           </div>
         )}
 
-        {kind === "nuit" && (
-          <div class="pane night">
-            {[
-              "ouverture des comptes",
-              "vidéos de la semaine lues",
-              "vues, likes et partages relevés",
-              "pub et organique séparés",
-              "récap du lundi écrit",
-            ].map((l, i) => (
-              <p style={`--i:${i}`}>
-                <span class="ok">✓</span>
-                {l}
-              </p>
-            ))}
-            <p class="cur" style="--i:5">
-              <span>›</span>
-              <i />
-            </p>
-          </div>
-        )}
-
         {kind === "motion" && (
           <div class="pane motion">
             <div class="code">
@@ -100,35 +86,41 @@ const titles: Record<string, string> = {
   }
 
   {
-    kind === "app" && (
-      <div class="phone">
-        <div class="app">
-          <p class="app-h">Tes idées de la semaine</p>
-          {[
-            ["Le premier date", "tournée", 0],
-            ["Le vocal de 4 min", "à tourner", 1],
-            ["Ce que ma mère a compris", "à tourner", 2],
-          ].map(([t, s, i], n) => (
-            <div class="app-row" style={`--i:${n}`}>
-              <span class="app-thumb" set:html={scenes[i as number]} />
-              <span class="app-t">
-                <b>{t}</b>
-                <i class={s === "tournée" ? "ok" : ""}>{s}</i>
-              </span>
-            </div>
+    kind === "distribution" && (
+      <div class="dist">
+        <svg viewBox="0 0 420 270" class="dist-svg">
+          {spokes.map((d, i) => (
+            <path d={d} class="wire" pathLength="1" />
           ))}
-        </div>
+          {twigs.map((d) => (
+            <path d={d} class="wire thin" />
+          ))}
+          {spokes.map((d, i) => (
+            <path d={d} class="pulse" pathLength="1" style={`--d:${(i * 0.37).toFixed(2)}s`} />
+          ))}
+          {mids.map((m) => (
+            <circle cx={m.x} cy={m.y} r="4" class="mid" />
+          ))}
+          {ends.map((e) => (
+            <rect x={e.x} y={e.y - 17} width="20" height="34" rx="4" class="scr" style={`--d:${e.d.toFixed(2)}s`} />
+          ))}
+          <circle cx="36" cy="135" r="20" class="halo" />
+          <circle cx="36" cy="135" r="8" class="core" />
+        </svg>
       </div>
     )
   }
 
   {
     kind === "ia" && (
-      <div class="trio">
-        {[2, 0, 3].map((i) => (
-          <span class="face" set:html={scenes[i]} />
-        ))}
-      </div>
+      <figure class="faces">
+        <div class="strip">
+          {faces.map((n, i) => (
+            <img src={`/images/personas/persona-${n}.webp`} alt="" width="600" height="800" decoding="async" style={`--i:${i}`} />
+          ))}
+        </div>
+        <figcaption class="mono">Générées par IA · aucune de ces personnes n'existe</figcaption>
+      </figure>
     )
   }
 </div>
@@ -234,51 +226,6 @@ const titles: Record<string, string> = {
     color: #66706b;
   }
 
-  /* Agent de nuit */
-  .pane.night {
-    aspect-ratio: 16 / 7.6;
-  }
-  .night {
-    background: radial-gradient(120% 80% at 80% 0%, #17213d, #0b1020 70%);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    line-height: 2;
-    color: #c4cdea;
-  }
-  .night p {
-    margin: 0;
-    opacity: 0;
-    transform: translateY(4px);
-    transition:
-      opacity 0.5s ease calc(0.3s + var(--i) * 0.35s),
-      transform 0.5s ease calc(0.3s + var(--i) * 0.35s);
-  }
-  :global(.in) .night p {
-    opacity: 1;
-    transform: none;
-  }
-  .ok {
-    color: #45c07a;
-    margin-right: 10px;
-  }
-  .cur span {
-    color: #66708f;
-  }
-  .cur i {
-    display: inline-block;
-    width: 8px;
-    height: 15px;
-    margin-left: 8px;
-    background: #c4cdea;
-    vertical-align: -3px;
-    animation: blink 1.1s steps(2) infinite;
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
-  }
-
   /* Motion */
   .code {
     font-family: var(--font-mono);
@@ -356,114 +303,142 @@ const titles: Record<string, string> = {
     }
   }
 
-  /* App des créateurs */
-  .phone {
-    width: min(260px, 72%);
-    margin: 0 auto;
-    aspect-ratio: 9 / 18;
-    background: linear-gradient(145deg, #2a2f2d, #0b0d0c 40%);
-    border-radius: 38px;
-    padding: 8px;
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.08) inset,
-      var(--shadow);
+  /* Distribution */
+  .dist {
+    aspect-ratio: 420 / 270;
+    display: grid;
+    place-items: center;
   }
-  .app {
-    height: 100%;
-    background: #f3f5f4;
-    border-radius: 31px;
-    padding: 44px 12px 12px;
-    color: #121514;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-  .app-h {
-    margin: 0 0 8px;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 20px;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-  }
-  .app-row {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    background: #fff;
-    border-radius: 14px;
-    padding: 6px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    opacity: 0;
-    transform: translateY(10px);
-    transition:
-      opacity 0.6s ease calc(0.2s + var(--i) * 0.14s),
-      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(0.2s + var(--i) * 0.14s);
-  }
-  :global(.in) .app-row {
-    opacity: 1;
-    transform: none;
-  }
-  .app-thumb {
-    width: 40px;
-    aspect-ratio: 9 / 14;
-    border-radius: 8px;
-    overflow: hidden;
-    flex: none;
-  }
-  .app-thumb :global(.sc) {
+  .dist-svg {
     width: 100%;
     height: 100%;
+    overflow: visible;
   }
-  .app-t {
-    display: flex;
-    flex-direction: column;
-    font-size: 12.5px;
-    line-height: 1.3;
+  .wire {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ink) 35%, transparent);
+    stroke-width: 1.1;
   }
-  .app-t i {
-    font-style: normal;
-    font-size: 11.5px;
-    color: #5d6561;
+  .wire.thin {
+    stroke-dasharray: 2 4;
   }
-  .app-t i.ok {
-    color: #1d7a46;
-    font-weight: 600;
+  .pulse {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 0.06 0.94;
+    stroke-dashoffset: 1;
+    animation: pulse 2.6s cubic-bezier(0.65, 0, 0.35, 1) var(--d) infinite;
+    animation-play-state: paused;
+  }
+  @keyframes pulse {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .mid {
+    fill: var(--bg);
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+  .scr {
+    fill: var(--card);
+    stroke: var(--line);
+    stroke-width: 1;
+    animation: lit 2.6s ease-in-out var(--d) infinite;
+    animation-play-state: paused;
+  }
+  @keyframes lit {
+    0%, 40%, 100% {
+      fill: var(--card);
+    }
+    55% {
+      fill: var(--accent);
+    }
+  }
+  .core {
+    fill: var(--accent);
+  }
+  .halo {
+    fill: color-mix(in srgb, var(--accent) 18%, transparent);
+    transform-origin: 36px 135px;
+    animation: halo 2.6s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+  @keyframes halo {
+    50% {
+      transform: scale(1.35);
+      opacity: 0.5;
+    }
+  }
+  :global(.live) .pulse,
+  :global(.live) .scr,
+  :global(.live) .halo {
+    animation-play-state: running;
   }
 
-  /* Personas */
-  .trio {
+  /* Personas : une planche de visages qui n'existent pas */
+  .faces {
+    margin: 0;
+  }
+  .strip {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    padding: 10px 0;
+    grid-template-columns: repeat(6, 1fr);
+    align-items: start;
+    padding: 28px 0 10px;
   }
-  .face {
+  .strip img {
+    width: 108%;
+    max-width: none;
+    height: auto;
     aspect-ratio: 3 / 4;
+    object-fit: cover;
     border-radius: 12px;
-    overflow: hidden;
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.08) inset,
-      var(--shadow);
-    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: var(--shadow), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    transform: translateY(calc(var(--off, 0px) + 30px)) rotate(var(--rot, 0deg));
+    opacity: 0;
+    transition:
+      transform 1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 0.08s),
+      opacity 0.8s ease calc(var(--i) * 0.08s);
+    position: relative;
+    z-index: calc(10 - var(--i));
   }
-  .face :global(.sc) {
+  .strip img:last-child {
     width: 100%;
-    height: 100%;
   }
-  :global(.in) .face:nth-child(1) {
-    transform: rotate(-3deg) translateY(6px);
+  .strip img:nth-child(odd) {
+    --off: -18px;
+    --rot: -1.5deg;
   }
-  :global(.in) .face:nth-child(2) {
-    transform: translateY(-12px);
+  .strip img:nth-child(even) {
+    --off: 14px;
+    --rot: 1.5deg;
   }
-  :global(.in) .face:nth-child(3) {
-    transform: rotate(3deg) translateY(6px);
+  :global(.in) .strip img {
+    opacity: 1;
+    transform: translateY(var(--off)) rotate(var(--rot));
   }
-  :global(.tool:hover) .face:nth-child(1) {
-    transform: rotate(-5deg) translate(-10px, 4px);
+  .strip img:hover {
+    z-index: 20;
+    transform: translateY(calc(var(--off) - 10px)) rotate(0deg) scale(1.04);
+    transition-delay: 0s;
   }
-  :global(.tool:hover) .face:nth-child(3) {
-    transform: rotate(5deg) translate(10px, 4px);
+  .faces figcaption {
+    margin-top: 22px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    .strip {
+      grid-template-columns: repeat(3, 1fr);
+      row-gap: 14px;
+    }
+    .strip img {
+      width: 112%;
+    }
+    .strip img:nth-child(3n) {
+      width: 100%;
+    }
   }
 </style>

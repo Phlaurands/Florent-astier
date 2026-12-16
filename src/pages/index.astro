@@ -37,9 +37,9 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
         <h1 class="display" data-reveal style="--rd:.08s">Florent Astier</h1>
       </div>
       <p class="lede" data-reveal style="--rd:.16s">
-        Je fais grandir une app grand public avec des vidéos TikTok. Je trouve les idées, je dirige les
-        créateurs qui les tournent, je lis les chiffres chaque semaine et je refais une meilleure version.
-        Et je code les outils qui font tourner tout ça.
+        Je fais grandir <strong>Ghosted, une app de rencontre</strong>, avec des vidéos TikTok. Je trouve
+        les idées, je fais les visuels, je dirige les créateurs qui les tournent, je lis les chiffres chaque
+        semaine et je refais une meilleure version. Et je code les outils qui font tourner tout ça.
       </p>
     </section>
 
@@ -66,7 +66,7 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
                   {[2, 1, 0, 3].map((i) => <Fragment set:html={scenes[i]} />)}
                 </div>
                 <div class="conv">
-                  <div class="conv-h"><span class="conv-av" set:html={scenes[0]} /><b>Jade</b></div>
+                  <div class="conv-h"><span class="conv-av"><img src="/images/personas/persona-3.webp" alt="" width="600" height="800" decoding="async" /></span><b>Jade</b></div>
                   <p class="bub them">Alors ce premier date&nbsp;?</p>
                   <p class="bub me">Trop bien, on a parlé pendant 3&nbsp;h</p>
                   <p class="bub think">elle a parlé pendant 3&nbsp;h</p>
@@ -82,7 +82,7 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
           </div>
 
           <div class="persona">
-            <div class="persona-img"><Fragment set:html={scenes[0]} /><i class="veil"></i><i class="scan"></i></div>
+            <div class="persona-img"><img src="/images/personas/persona-3.webp" alt="" width="600" height="800" decoding="async" /><i class="veil"></i><i class="scan"></i></div>
             <span class="chip">Persona IA</span>
           </div>
           <div class="card notif">
@@ -174,16 +174,15 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     {toolMarks.map(([x, y]) => <span class="marker" style={`left:${x}%;top:${y}%`} />)}
     <div class="wrap">
       <p class="mono kicker" data-reveal>Les coulisses</p>
-      <h2 class="display tools-h" data-reveal style="--rd:.08s">Ce que j'ai codé pour que ça tourne</h2>
+      <h2 class="display tools-h" data-reveal style="--rd:.08s">Ce qu'il y a derrière les vidéos</h2>
       <div class="tool-list">
         {tools.map((t, i) => (
-          <article class={`tool ${i % 2 ? "flip" : ""}`}>
+          <article class={`tool ${t.visual === "ia" ? "wide" : i % 2 ? "flip" : ""}`}>
             <div class="tool-visual" data-reveal><ToolVisual kind={t.visual} /></div>
             <div class="tool-text" data-reveal style="--rd:.12s">
-              <p class="mono tool-n">0{i + 1}</p>
+              <p class="mono tool-n">0{i + 1} · {t.kicker}</p>
               <h3 class="display">{t.name}</h3>
               <p>{t.text}</p>
-              <p class="mono tool-stack">{t.stack}</p>
             </div>
           </article>
         ))}
@@ -194,6 +193,7 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
   <section id="generique" class="credits">
     <div class="wrap">
       <p class="mono credits-k" data-reveal>Générique</p>
+      <p class="for display" data-reveal>Pour Ghosted, une app de rencontre</p>
       <dl class="roll">
         {roles.map((r, i) => (
           <div data-reveal style={`--rd:${0.08 * i}s`}><dt>{r}</dt><dd>Florent Astier</dd></div>
@@ -681,6 +681,14 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
   .persona-img {
     position: relative;
   }
+  .conv-av img,
+  .persona-img img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .bub {
     margin: 0;
     max-width: 82%;
@@ -1143,6 +1151,12 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     .tool.flip .tool-visual {
       order: 2;
     }
+    .tool.wide {
+      grid-template-columns: 4fr 7fr;
+    }
+    .tool.wide .tool-visual {
+      order: 2;
+    }
   }
 
   /* ---------- Générique ---------- */
@@ -1181,6 +1195,16 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     font-weight: 600;
     font-size: clamp(18px, 2vw, 22px);
     letter-spacing: -0.01em;
+  }
+  .for {
+    margin: 0 auto 36px;
+    text-align: center;
+    font-size: clamp(20px, 2.2vw, 26px);
+    color: var(--night-muted);
+  }
+  .lede strong {
+    color: var(--ink);
+    font-weight: 600;
   }
   .three {
     margin: clamp(40px, 6vw, 64px) auto clamp(64px, 8vw, 100px);

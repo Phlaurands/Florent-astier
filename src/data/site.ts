@@ -2,49 +2,43 @@ export const site = {
   name: "Florent Astier",
   role: "Creative Technologist",
   city: "Nîmes",
-  title: "Florent Astier · idées de vidéos, créateurs, motion design en code et IA",
+  title: "Florent Astier · vidéos TikTok, créateurs, code et IA pour Ghosted",
   description:
-    "Florent Astier, basé à Nîmes. Je fais grandir une app grand public avec des vidéos TikTok : je trouve les idées, je dirige les créateurs qui les tournent, je lis les chiffres et je refais mieux. Et je code les outils qui vont avec.",
+    "Florent Astier, basé à Nîmes. Je fais grandir Ghosted, une app de rencontre, avec des vidéos TikTok : je trouve les idées, je fais les visuels, je dirige les créateurs, je lis les chiffres et je refais mieux. Et je code les outils qui vont avec.",
   github: "https://github.com/Phlaurands",
   formspree: "https://formspree.io/f/myzyavye",
 };
 
 export type Tool = {
+  kicker: string;
   name: string;
   text: string;
-  stack: string;
-  visual: "stats" | "app" | "nuit" | "motion" | "ia";
+  visual: "analyse" | "distribution" | "motion" | "ia";
 };
 
 export const tools: Tool[] = [
   {
-    name: "Le tableau des stats",
-    text: "Chaque vidéo de chaque créateur, ses vues jour après jour, la pub mise à part. On voit vite quelle idée perce et laquelle s'essouffle.",
-    stack: "Next.js · Supabase · Vercel",
-    visual: "stats",
+    kicker: "Analyse",
+    name: "Les chiffres, chaque jour",
+    text: "Chaque vidéo de chaque créateur est suivie jour après jour. Ce qui perce se voit tout de suite.",
+    visual: "analyse",
   },
   {
-    name: "L'app des créateurs",
-    text: "Chaque créateur y trouve ses idées de la semaine, les images à glisser dans ses vidéos et ses propres chiffres.",
-    stack: "Next.js · Supabase",
-    visual: "app",
+    kicker: "Distribution",
+    name: "La recette maison",
+    text: "Comment une idée passe de ma tête aux écrans de toute la squad. C'est la partie que je garde pour moi. On peut en parler de vive voix.",
+    visual: "distribution",
   },
   {
-    name: "Les agents de nuit",
-    text: "Pendant la nuit, ils ouvrent les comptes, relèvent les chiffres et préparent le récap du lundi. Le matin, tout est là.",
-    stack: "Playwright · Node.js · agents IA",
-    visual: "nuit",
-  },
-  {
-    name: "Le motion en code",
-    text: "Des vidéos de présentation écrites en React, aux couleurs de la marque. Changer un texte ou une couleur, c'est changer un paramètre. Le film en haut de cette page est fait de la même façon.",
-    stack: "Remotion · React · TypeScript",
+    kicker: "Motion",
+    name: "Des vidéos écrites en code",
+    text: "Des vidéos de présentation écrites en React. Le film en haut de cette page est fait comme ça.",
     visual: "motion",
   },
   {
-    name: "Les personas IA",
-    text: "Des personnages et des vidéos générés par IA, pour la pub et pour tester une idée. Tout le travail est de les rendre vraisemblables.",
-    stack: "Image et vidéo générative",
+    kicker: "IA générative",
+    name: "Des visages qui n'existent pas",
+    text: "Des visages et des vidéos générés par IA, qui ont l'air d'avoir été pris au téléphone.",
     visual: "ia",
   },
 ];
