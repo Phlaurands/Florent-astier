@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
-import ToolVisual from "../components/ToolVisual.astro";
-import { site, tools, roles, path, archives, stack } from "../data/site";
+import ProjectVisual from "../components/ProjectVisual.astro";
+import { site, projects, roles, path, archives, stack } from "../data/site";
 import { scenes, cast } from "../data/scenes";
 
 const chapters = ["L'idée", "Les visuels", "L'équipe", "Les chiffres", "La version B"];
@@ -25,7 +25,7 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     <header class="top wrap">
       <a href="#" class="brand">Florent Astier</a>
       <nav aria-label="Navigation principale">
-        <a href="#outils" class="hide-sm">Outils</a>
+        <a href="#projets" class="hide-sm">Projets</a>
         <a href="#generique" class="hide-sm">Parcours</a>
         <a href="#contact" class="pill">Écrire</a>
       </nav>
@@ -170,19 +170,21 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     </section>
   </div>
 
-  <section id="outils" class="plate tools">
+  <section id="projets" class="plate projects-sec">
     {toolMarks.map(([x, y]) => <span class="marker" style={`left:${x}%;top:${y}%`} />)}
     <div class="wrap">
-      <p class="mono kicker" data-reveal>Les coulisses</p>
-      <h2 class="display tools-h" data-reveal style="--rd:.08s">Ce qu'il y a derrière les vidéos</h2>
-      <div class="tool-list">
-        {tools.map((t, i) => (
-          <article class={`tool ${t.visual === "ia" ? "wide" : i % 2 ? "flip" : ""}`}>
-            <div class="tool-visual" data-reveal><ToolVisual kind={t.visual} /></div>
-            <div class="tool-text" data-reveal style="--rd:.12s">
-              <p class="mono tool-n">0{i + 1} · {t.kicker}</p>
-              <h3 class="display">{t.name}</h3>
-              <p>{t.text}</p>
+      <p class="mono kicker" data-reveal>Projets récents</p>
+      <h2 class="display projects-h" data-reveal style="--rd:.08s">De l'idée à la vidéo publiée</h2>
+      <div class="projects">
+        {projects.map((p, i) => (
+          <article class="project" data-reveal style={`--rd:${(i % 2) * 0.1}s`}>
+            <ProjectVisual kind={p.visual} />
+            {p.visual === "ia" && <p class="mono fine">Générées par IA · aucune de ces personnes n'existe</p>}
+            <div class="project-body">
+              <p class="mono kind">{p.kind}</p>
+              <h3 class="display">{p.name}</h3>
+              <p class="project-text">{p.text}</p>
+              <ul class="tags">{p.stack.map((t) => <li>{t}</li>)}</ul>
             </div>
           </article>
         ))}
@@ -1100,63 +1102,84 @@ const toolMarks = [[96, 3], [3, 30], [97, 47], [4, 72], [95, 90]];
     color: var(--muted);
   }
 
-  /* ---------- Outils ---------- */
-  .tools {
+  /* ---------- Projets ---------- */
+  .projects-sec {
     padding: clamp(80px, 10vw, 140px) 0;
     border-top: 1px solid var(--line);
   }
-  .tools-h {
-    margin: 0 0 clamp(48px, 7vw, 96px);
+  .projects-h {
+    margin: 0 0 clamp(40px, 6vw, 72px);
     font-size: clamp(32px, 4.4vw, 52px);
-    max-width: 14em;
   }
-  .tool-list {
+  .projects {
     display: grid;
-    gap: clamp(64px, 9vw, 120px);
+    gap: 20px;
   }
-  .tool {
-    display: grid;
-    gap: 28px;
-    align-items: center;
+  @media (min-width: 820px) {
+    .projects {
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
   }
-  .tool-visual {
-    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  .project {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 14px 14px 24px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--card) 55%, transparent);
+    border: 1px solid var(--line);
+    transition:
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.3s ease,
+      box-shadow 0.5s ease;
   }
-  .tool:hover .tool-visual.in {
-    transform: translateY(-6px);
+  .project.in:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    box-shadow: var(--shadow);
   }
-  .tool-n {
-    color: var(--accent);
+  .project-body {
+    padding: 0 8px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .kind {
     margin: 0 0 10px;
-  }
-  .tool h3 {
-    margin: 0 0 12px;
-    font-size: clamp(26px, 2.8vw, 34px);
-  }
-  .tool-text p {
-    margin: 0;
-    max-width: 30em;
-    color: var(--muted);
-  }
-  .tool-text .tool-stack {
-    margin-top: 16px;
+    color: var(--accent);
     font-size: 11px;
+  }
+  .project h3 {
+    margin: 0 0 10px;
+    font-size: clamp(22px, 2.2vw, 28px);
+  }
+  .project-text {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 38em;
+  }
+  .tags {
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tags li {
+    font-size: 12.5px;
+    padding: 4px 11px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
     color: var(--ink);
   }
-  @media (min-width: 860px) {
-    .tool {
-      grid-template-columns: 6fr 5fr;
-      gap: 72px;
-    }
-    .tool.flip .tool-visual {
-      order: 2;
-    }
-    .tool.wide {
-      grid-template-columns: 4fr 7fr;
-    }
-    .tool.wide .tool-visual {
-      order: 2;
-    }
+  .fine {
+    margin: -8px 8px 0;
+    font-size: 10.5px;
+    color: var(--muted);
   }
 
   /* ---------- Générique ---------- */

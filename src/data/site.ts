@@ -9,36 +9,41 @@ export const site = {
   formspree: "https://formspree.io/f/myzyavye",
 };
 
-export type Tool = {
-  kicker: string;
+export type Project = {
   name: string;
+  kind: string;
   text: string;
-  visual: "analyse" | "distribution" | "motion" | "ia";
+  stack: string[];
+  visual: "ideas" | "tools" | "motion" | "ia";
 };
 
-export const tools: Tool[] = [
+export const projects: Project[] = [
   {
-    kicker: "Analyse",
-    name: "Les chiffres, chaque jour",
-    text: "Chaque vidéo de chaque créateur est suivie jour après jour. Ce qui perce se voit tout de suite.",
-    visual: "analyse",
+    name: "Stratégie de contenu social",
+    kind: "Marketing créatif · TikTok",
+    text: "Des concepts vidéo en continu pour Ghosted, une app de rencontre : trouver l'angle, écrire le hook, adapter l'idée à chaque créateur, analyser les performances et doubler sur ce qui fonctionne.",
+    stack: ["Concepts", "Hooks & scripts", "Direction créateurs"],
+    visual: "ideas",
   },
   {
-    kicker: "Distribution",
-    name: "La recette maison",
-    text: "Comment une idée passe de ma tête aux écrans de toute la squad. C'est la partie que je garde pour moi. On peut en parler de vive voix.",
-    visual: "distribution",
+    name: "Outils internes",
+    kind: "Analytics · tracking · scheduling",
+    text: "Les outils qui font tourner une équipe de contenu : suivi des performances sur TikTok, YouTube et Instagram, tracking de la production, planning des publications, récaps qui s'écrivent seuls.",
+    stack: ["Next.js", "Supabase", "Playwright", "Agents IA"],
+    visual: "tools",
   },
   {
-    kicker: "Motion",
-    name: "Des vidéos écrites en code",
-    text: "Des vidéos de présentation écrites en React. Le film en haut de cette page est fait comme ça.",
+    name: "Motion design en code",
+    kind: "Vidéos de présentation d'app",
+    text: "Des vidéos écrites en React et rendues en 1080×1920 à 60 fps. Fidèles à la direction artistique de la marque, et déclinables en changeant un paramètre.",
+    stack: ["Remotion", "React", "TypeScript"],
     visual: "motion",
   },
   {
-    kicker: "IA générative",
-    name: "Des visages qui n'existent pas",
-    text: "Des visages et des vidéos générés par IA, qui ont l'air d'avoir été pris au téléphone.",
+    name: "Personas IA",
+    kind: "Image et vidéo générative",
+    text: "Des personnages et des vidéos générés par IA, qui ont l'air d'avoir été pris au téléphone. Le visage, la lumière, le cadrage : tout doit passer pour vrai.",
+    stack: ["Image générative", "Vidéo générative", "Direction photo"],
     visual: "ia",
   },
 ];

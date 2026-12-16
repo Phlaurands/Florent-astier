@@ -1,0 +1,389 @@
+---
+interface Props {
+  kind: "ideas" | "tools" | "motion" | "ia";
+}
+const { kind } = Astro.props;
+const week = ["L", "M", "M", "J", "V", "S", "D"];
+---
+
+<div class={`visual v-${kind}`} aria-hidden="true">
+  {
+    kind === "ideas" && (
+      <div class="ideas">
+        <div class="note n1">
+          <span>Hook</span>« POV : personne n'ose le faire »
+        </div>
+        <div class="note n2">
+          <span>Format</span>Série en 3 épisodes, même décor
+        </div>
+        <div class="note n3">
+          <span>Ensuite</span>Ça marche ? On décline.
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === "tools" && (
+      <div class="dash">
+        <div class="dash-head">
+          <span class="chip on">Analytics</span>
+          <span class="chip">Tracking</span>
+          <span class="chip">Planning</span>
+        </div>
+        <svg viewBox="0 0 200 64" preserveAspectRatio="none" class="spark">
+          <path class="grid" d="M0 16 H200 M0 32 H200 M0 48 H200" />
+          <path class="area" d="M0 54 L25 48 L50 50 L75 38 L100 42 L125 28 L150 31 L175 14 L200 18 L200 64 L0 64 Z" />
+          <path class="line" d="M0 54 L25 48 L50 50 L75 38 L100 42 L125 28 L150 31 L175 14 L200 18" pathLength="1" />
+        </svg>
+        <div class="week">
+          {week.map((d, i) => (
+            <i class={i === 3 ? "today" : i < 3 ? "done" : ""}>{d}</i>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === "motion" && (
+      <div class="motion">
+        <pre class="code"><span class="k">&lt;Sequence</span> <span class="a">from</span>=<span class="s">{"{30}"}</span><span class="k">&gt;</span>
+  <span class="k">&lt;Title</span>
+    <span class="a">spring</span>=<span class="s">{"{0.6}"}</span>
+  <span class="k">/&gt;</span>
+<span class="k">&lt;/Sequence&gt;</span></pre>
+        <div class="screen">
+          <div class="words">
+            <span>Idée.</span>
+            <span class="hl">Motion.</span>
+            <span>Vidéo.</span>
+          </div>
+          <div class="bar"><i /></div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === "ia" && (
+      <div class="faces">
+        {[1, 2, 3, 4, 5].map((n, i) => (
+          <img src={`/images/personas/persona-${n}.webp`} alt="" width="600" height="800" decoding="async" loading="lazy" style={`--i:${i}`} />
+        ))}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .visual {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 40%, color-mix(in srgb, var(--card) 55%, transparent), transparent 75%),
+      var(--bg-2);
+    border: 1px solid var(--line);
+  }
+
+  /* Idées : trois fiches posées */
+  .ideas {
+    width: 80%;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .note {
+    width: 76%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.25;
+    background: var(--card);
+    color: var(--card-ink);
+    box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .note span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .n1 {
+    transform: rotate(-2deg);
+  }
+  .n2 {
+    align-self: flex-end;
+    transform: rotate(1.6deg);
+  }
+  .n3 {
+    align-self: center;
+    transform: rotate(-0.8deg);
+    background: var(--accent);
+    color: #fff;
+  }
+  .n3 span {
+    color: inherit;
+    opacity: 0.8;
+  }
+  :global(.project:hover) .n1 {
+    transform: rotate(-3deg) translate(-4px, -2px);
+  }
+  :global(.project:hover) .n2 {
+    transform: rotate(2.6deg) translate(4px, 0);
+  }
+
+  /* Outils : un tableau de bord réduit à l'essentiel */
+  .dash {
+    width: 80%;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--card-ink);
+    box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent);
+    display: grid;
+    gap: 12px;
+  }
+  .dash-head {
+    display: flex;
+    gap: 6px;
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .chip.on {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .spark {
+    width: 100%;
+    height: 64px;
+  }
+  .spark .grid {
+    stroke: var(--line);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .spark .area {
+    fill: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .spark .line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.3s;
+  }
+  :global(.in) .spark .line {
+    stroke-dashoffset: 0;
+  }
+  .week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .week i {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-align: center;
+    padding: 4px 0;
+    border-radius: 6px;
+    background: var(--bg-2);
+    color: var(--muted);
+  }
+  .week i.done {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .week i.today {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Motion : le code et son rendu */
+  .motion {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 86%;
+  }
+  .code {
+    flex: 1;
+    margin: 0;
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: #0e1211;
+    color: #cfd6d1;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, var(--shadow);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.65;
+    overflow: hidden;
+    white-space: pre;
+  }
+  .code .k {
+    color: #45c07a;
+  }
+  .code .a {
+    color: #8cc2ff;
+  }
+  .code .s {
+    color: #ffbe68;
+  }
+  .screen {
+    position: relative;
+    width: 30%;
+    aspect-ratio: 9 / 16;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+  .words {
+    display: grid;
+    gap: 2px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(14px, 1.4vw, 18px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--card-ink);
+  }
+  .words span {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: word 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    animation-play-state: paused;
+  }
+  .words span:nth-child(2) {
+    animation-delay: 0.3s;
+  }
+  .words span:nth-child(3) {
+    animation-delay: 0.6s;
+  }
+  .words .hl {
+    color: var(--accent);
+  }
+  .bar {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 8%;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    animation: progress 3.6s linear infinite;
+    animation-play-state: paused;
+  }
+  :global(.live) .words span,
+  :global(.live) .bar i {
+    animation-play-state: running;
+  }
+  @keyframes word {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    12%,
+    80% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Personas : cinq photos en éventail */
+  .faces {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .faces img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 27%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: var(--shadow), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    --x: calc((var(--i) - 2) * 56%);
+    --r: calc((var(--i) - 2) * 4deg);
+    transform: translate(calc(-50% + var(--x)), calc(-50% + (var(--i) - 2) * (var(--i) - 2) * 3%)) rotate(var(--r));
+    z-index: calc(10 - (var(--i) - 2) * (var(--i) - 2));
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  :global(.project:hover) .faces img {
+    --x: calc((var(--i) - 2) * 64%);
+    --r: calc((var(--i) - 2) * 5.5deg);
+  }
+
+  @media (max-width: 520px) {
+    .visual {
+      aspect-ratio: 4 / 3.4;
+    }
+    .note {
+      font-size: 12.5px;
+      padding: 8px 11px;
+      width: 82%;
+    }
+    .ideas {
+      width: 88%;
+      gap: 7px;
+    }
+    .faces img {
+      width: 30%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .words span {
+      opacity: 1;
+      transform: none;
+    }
+    .spark .line {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

@@ -602,5 +602,5 @@ export function startReveals() {
   const live = new IntersectionObserver((entries) => {
     for (const e of entries) e.target.classList.toggle("live", e.isIntersecting);
   });
-  document.querySelectorAll(".tool-visual").forEach((el) => live.observe(el));
+  document.querySelectorAll(".project").forEach((el) => live.observe(el));
 }
