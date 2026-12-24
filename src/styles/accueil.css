@@ -1,0 +1,966 @@
+/* La page d'accueil. Mona Sans (GitHub, licence OFL), réduite aux caractères français ; ses deux axes, graisse et largeur, sont gardés */
+@font-face {
+  font-family: "Mona Sans";
+  src: url("../assets/police/mona-sans-fr.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+}
+:root {
+  --fond: #07080b;
+  --encre: #f6f7f9;
+  --doux: #a9adb8;
+  --trait: rgba(255, 255, 255, 0.3);
+  --carte: #14161c;
+  --val: #2a2d37;
+  --ac: #ff5b2e;
+  --m: clamp(20px, 3.4vw, 64px);
+  --pas: min(100vh, 760px);
+  --bas: 0px;
+  color-scheme: dark;
+}
+/* Sur téléphone, la scène garde la hauteur de l'écran sans barre d'adresse et les textes restent au-dessus de la barre : rien ne bouge quand elle se replie */
+@supports (height: 100svh) {
+  :root {
+    --bas: calc(100lvh - 100svh);
+  }
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--fond);
+}
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font:
+    400 18px/1.5 "Mona Sans",
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+.cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.haut {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.1vw, 34px);
+  padding: max(14px, env(safe-area-inset-top)) var(--m) 12px;
+  font-size: clamp(16px, calc(9px + 0.47vw), 21px);
+  font-weight: 650;
+  transition: color 0.3s;
+  pointer-events: none;
+}
+/* Sur l'arrivée, les photos deviennent floues sous le menu : jamais un mot sur une image nette. La bande s'arrête avant le nom, qui reste net */
+.haut::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(78px, 13vh - 5px, 104px);
+  z-index: -1;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(#000 52%, transparent);
+  mask-image: linear-gradient(#000 52%, transparent);
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+.entre .haut::before,
+.pose .haut::before {
+  opacity: 0;
+  visibility: hidden;
+}
+.haut a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: auto;
+}
+.haut .moi {
+  margin-right: auto;
+  font-weight: 750;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+.entre .haut .moi {
+  opacity: 1;
+  visibility: visible;
+}
+.haut nav {
+  display: flex;
+  gap: inherit;
+}
+.haut nav a {
+  opacity: 0.72;
+  transition: opacity 0.2s;
+}
+.haut nav a:hover,
+.haut nav a[aria-current] {
+  opacity: 1;
+}
+.haut .ecrire {
+  padding: 0 1.25em;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition:
+    opacity 0.3s,
+    visibility 0.3s,
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.haut .ecrire:active {
+  transform: scale(0.95);
+}
+.orange .haut {
+  color: #0b0b0d;
+}
+.orange .haut .ecrire,
+.orange .haut nav {
+  opacity: 0;
+  visibility: hidden;
+}
+.haut nav {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+.bas .haut .moi {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* La page est aussi longue que le déroulé (--fin, en pas). Le pas est plafonné : sur un grand écran, il ne faut pas plus de tours de molette */
+.voyage {
+  position: relative;
+  height: calc(var(--fin) * var(--pas) + 100vh);
+}
+.ancre {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+#svh {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 100vh;
+  height: 100svh;
+  visibility: hidden;
+}
+/* « clip » : avec « hidden », un lien ou le clavier peut faire glisser la scène à l'intérieur de son cadre */
+.scene {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+}
+.scene > * {
+  position: absolute;
+}
+#monde {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.pret #monde {
+  opacity: 1;
+}
+/* En attendant la 3D : le mur flou en tout petit, et le nom à plat, exactement où le nom en verre va se poser */
+.depart {
+  inset: -3%;
+  filter: blur(14px);
+  background: #0b0f18 url("../assets/accueil/mini-large.webp") 0 0/100% 100%;
+}
+.plat {
+  inset: 0;
+  pointer-events: none;
+}
+.plat svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pret .depart,
+.pret .plat {
+  visibility: hidden;
+  transition: visibility 0s 0.5s;
+}
+/* Connexion lente, ou clic pendant le chargement : une ligne fine avance avec les photos qui arrivent */
+.avance {
+  left: 0;
+  right: 0;
+  bottom: var(--bas);
+  z-index: 6;
+  height: 3px;
+  background: var(--encre);
+  transform: scaleX(var(--charge, 0));
+  transform-origin: 0 50%;
+  transition: transform 0.3s;
+  opacity: 0;
+  animation: avance 0.3s 1.2s forwards;
+}
+.attend .avance {
+  animation-delay: 0s;
+}
+.pret .avance,
+.pose .avance {
+  display: none;
+}
+@keyframes avance {
+  to {
+    opacity: 0.85;
+  }
+}
+
+/* Un texte à la fois : l'ancien part, puis le nouveau arrive. Le flou est une copie du texte (.ombre, faite dans scene.js), toujours au même flou, qui passe devant : un flou qui change de taille à chaque image figeait la page la première fois */
+.bloc {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.015);
+  transition:
+    opacity 0.15s,
+    transform 0.22s,
+    visibility 0s 0.22s;
+}
+.bloc.vu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.3s 0.2s,
+    transform 0.5s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s;
+}
+.bloc.sec {
+  transition: none;
+}
+.bloc.ombre {
+  transform: none;
+  transition: none;
+  filter: blur(7px);
+  pointer-events: none;
+}
+/* D'un chapitre à l'autre par le menu : la scène passe derrière un voile flou */
+.voile {
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: rgba(7, 8, 11, 0.74);
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
+  transition:
+    opacity 0.22s,
+    visibility 0s 0.22s;
+}
+.voile.la {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.2s,
+    visibility 0s;
+}
+.bloc h2 {
+  margin: 0;
+  font-weight: 800;
+  font-stretch: 122%;
+  font-size: clamp(32px, min(4.05vw, 7.2vh), 110px);
+  line-height: 1.01;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+.bloc p {
+  margin: 1.08em 0 0;
+  font-size: clamp(18px, calc(8px + 0.86vw), 30px);
+  line-height: 1.5;
+  font-weight: 450;
+  max-width: 29em;
+  text-wrap: pretty;
+}
+.bloc small {
+  display: block;
+  margin-top: 1.3em;
+  font-size: clamp(15px, 0.95vw, 22px);
+  color: var(--doux);
+  font-weight: 550;
+}
+.droite {
+  left: 52.6%;
+  right: var(--m);
+  top: 50%;
+}
+.droite > div {
+  transform: translateY(-50%);
+  max-width: min(100%, 80vh);
+}
+
+.hero {
+  inset: 0;
+}
+.dit {
+  position: absolute;
+  left: var(--m);
+  top: var(--sous, 56vh);
+  width: min(50vw, 1200px);
+}
+.dit p {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(18px, calc(8px + 0.86vw), 30px);
+  line-height: 1.46;
+}
+.dit .fort {
+  font-size: clamp(23px, min(2.12vw, 3.75vh), 54px);
+  font-weight: 680;
+  line-height: 1.22;
+  letter-spacing: -0.018em;
+  max-width: 23em;
+  margin: 0 0 clamp(10px, 1.5vh, 16px);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(18px, 3.2vh, 32px);
+}
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.05em;
+  padding: 0 1.53em;
+  border: 0;
+  border-radius: 99px;
+  background: var(--encre);
+  color: var(--fond);
+  font-weight: 680;
+  font-size: clamp(17px, 1.15vw, 26px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bouton:active {
+  transform: scale(0.96);
+}
+.bouton.creux {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--encre);
+  box-shadow: inset 0 0 0 1.5px var(--trait);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Le code qui pilote la vidéo */
+.code {
+  margin: 1.45em 0 0;
+  padding: clamp(14px, 1.5vw, 22px) clamp(16px, 1.9vw, 28px);
+  background: var(--carte);
+  border-radius: 22px;
+  font:
+    500 clamp(15px, min(1.22vw, 2.15vh), 28px)/1.95 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  max-width: 32em;
+}
+.code i {
+  font-style: normal;
+  color: var(--doux);
+}
+.val {
+  display: inline-block;
+  padding: 0 0.5em;
+  line-height: 1.62;
+  border-radius: 9px;
+  background: var(--val);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.val.pris {
+  background: var(--encre);
+  color: var(--fond);
+}
+.val.mot {
+  border: 0;
+  font: inherit;
+  line-height: 1.62;
+  cursor: text;
+  width: 13.6ch;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+}
+.val.couleur {
+  cursor: pointer;
+  border: 0;
+  font: inherit;
+  line-height: 1.62;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  vertical-align: middle;
+}
+.val b {
+  font-weight: inherit;
+}
+.val.couleur::before {
+  content: "";
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: var(--c);
+}
+/* Une ligne, un plan : elle se remplit pendant qu'il passe, et un clic le rejoue */
+.code {
+  --c: #fc72ff;
+}
+.l {
+  display: block;
+  white-space: pre;
+}
+.plan {
+  position: relative;
+  margin: 0 -0.62em;
+  padding: 0 0.62em;
+  border-radius: 10px;
+  cursor: pointer;
+  background: linear-gradient(90deg, var(--plein) calc(var(--k, 0) * 100%), transparent 0);
+  --plein: color-mix(in srgb, var(--c) 30%, transparent);
+}
+.plan::before {
+  content: "";
+  position: absolute;
+  left: 0.78em;
+  top: calc(50% - 0.31em);
+  width: 0;
+  height: 0;
+  border: solid transparent;
+  border-width: 0.31em 0 0.31em 0.55em;
+  border-left-color: #6b6f7a;
+}
+.plan:hover::before {
+  border-left-color: var(--doux);
+}
+.plan.joue::before {
+  border-left-color: var(--c);
+}
+
+/* L'échauffement : les effets des textes passent une fois, invisibles, pendant que la page se charge. Sinon le navigateur les prépare en plein défilement */
+.rodage .bloc:not(.vu),
+.rodage .voile {
+  visibility: visible;
+  opacity: 0.004;
+  transform: none;
+  transition: none;
+}
+.rodage .plan {
+  --k: 0.5;
+}
+
+/* La fin : l'affiche du visiteur */
+.fin-bloc {
+  left: var(--m);
+  right: var(--m);
+  bottom: max(clamp(16px, 3.4vh, 34px), env(safe-area-inset-bottom));
+  transform-origin: 50% 100%;
+}
+.champ {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 99px;
+  background: #0b0b0d;
+  color: #f6f7f9;
+}
+.champ:focus-within {
+  box-shadow: 0 0 0 3px #f6f7f9;
+}
+.champ input {
+  flex: 1;
+  min-width: 0;
+  height: clamp(52px, 7.4vh, 92px);
+  padding: 0 clamp(16px, 2vw, 40px);
+  border: 0;
+  background: none;
+  outline: 0;
+  font-weight: 600;
+  font-size: clamp(17px, min(1.7vw, 2.8vh), 36px);
+}
+.champ input::placeholder {
+  color: #b6bac4;
+  opacity: 1;
+}
+.champ input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+/* D'abord l'idée, puis l'email, puis le merci : contact.js change « data-etape » */
+.champ .retour,
+.champ .mot {
+  display: none;
+}
+.champ .retour {
+  flex: none;
+  width: clamp(52px, 7.4vh, 92px);
+  height: clamp(52px, 7.4vh, 92px);
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.champ .retour:active {
+  transform: scale(0.92);
+}
+.champ .retour svg {
+  width: 1.5em;
+  height: 1.5em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.champ .mot {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  max-width: none;
+  padding: 0 clamp(16px, 2vw, 40px);
+  line-height: clamp(52px, 7.4vh, 92px);
+  font-weight: 600;
+  font-size: clamp(17px, min(1.7vw, 2.8vh), 36px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-etape="idee"] #email,
+[data-etape="email"] #idee,
+[data-etape="part"] #idee,
+[data-etape="recu"] .champ input {
+  display: none;
+}
+[data-etape="email"] .retour,
+[data-etape="part"] .retour {
+  display: grid;
+}
+[data-etape="email"] #email,
+[data-etape="part"] #email {
+  padding-left: 0;
+}
+[data-etape="part"] .champ {
+  opacity: 0.7;
+}
+[data-etape="recu"] .mot {
+  display: block;
+}
+.champ .bouton {
+  min-height: clamp(52px, 7.4vh, 92px);
+  background: var(--encre);
+  color: #0b0b0d;
+}
+
+.qui {
+  position: relative;
+  z-index: 2;
+  background: var(--fond);
+  padding: clamp(60px, 11vh, 130px) var(--m) clamp(30px, 5vh, 54px);
+  display: grid;
+  gap: clamp(36px, 7vh, 80px);
+}
+.qui p {
+  margin: 0;
+  font-weight: 700;
+  font-stretch: 112%;
+  font-size: clamp(24px, 2.7vw, 66px);
+  line-height: 1.2;
+  letter-spacing: -0.024em;
+  max-width: 25em;
+  text-wrap: pretty;
+}
+.qui footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  align-items: center;
+  font-size: clamp(16px, 1.05vw, 24px);
+  font-weight: 600;
+  color: var(--doux);
+}
+.qui footer a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--encre);
+}
+.fixe {
+  display: none;
+}
+
+/* Empilé : le même test que « empile » dans nom-a-plat.js */
+@media (max-aspect-ratio: 85/100), (max-width: 900px) and (max-aspect-ratio: 115/100) {
+  .haut nav,
+  .haut::before {
+    display: none;
+  }
+  .depart {
+    background: #0b0f18 url("../assets/accueil/mini-tel.webp") 0 0/100% 100%;
+  }
+  .dit {
+    top: auto;
+    right: var(--m);
+    width: auto;
+    bottom: calc(var(--bas) + max(20px, env(safe-area-inset-bottom)));
+  }
+  .dit p {
+    font-size: 17px;
+    line-height: 1.42;
+  }
+  .dit .fort {
+    font-size: clamp(22px, 6vw, 34px);
+    margin-bottom: 10px;
+  }
+  .actions {
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .actions .bouton {
+    flex: 1 1 40%;
+    padding: 0 14px;
+  }
+  .droite {
+    left: var(--m);
+    right: var(--m);
+    top: auto;
+    bottom: calc(var(--bas) + max(22px, env(safe-area-inset-bottom)));
+  }
+  .droite > div {
+    transform: none;
+    max-width: none;
+  }
+  .bloc h2 {
+    font-size: clamp(28px, 7.9vw, 58px);
+  }
+  .bloc p {
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.43;
+  }
+  .bloc small {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .code {
+    margin-top: 14px;
+    border-radius: 18px;
+    padding: 10px 14px;
+    font-size: min(15px, 3.95vw);
+    line-height: 1.86;
+    max-width: none;
+  }
+  .suite {
+    display: block;
+    padding-left: 7ch;
+  }
+  .fin-bloc {
+    left: 14px;
+    right: 14px;
+    bottom: calc(var(--bas) + max(14px, env(safe-area-inset-bottom)));
+  }
+  .champ {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    border-radius: 30px;
+  }
+  .champ .bouton {
+    border-radius: 24px;
+  }
+  .champ .bouton,
+  .champ #idee,
+  .champ .mot {
+    grid-column: 1/-1;
+  }
+}
+@media (max-aspect-ratio: 85/100) and (max-height: 700px) {
+  .bloc small {
+    display: none;
+  }
+  .bloc h2 {
+    font-size: clamp(25px, 7.2vw, 50px);
+  }
+  .bloc p {
+    font-size: 16px;
+  }
+  .code {
+    line-height: 1.66;
+    padding: 8px 12px;
+  }
+  .long {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 85/100) and (max-height: 610px) {
+  .moyen {
+    display: none;
+  }
+}
+@media (max-width: 1020px) and (min-height: 521px) {
+  .suite {
+    display: block;
+    padding-left: 7ch;
+  }
+}
+@media (max-height: 700px) and (min-aspect-ratio: 115/100) {
+  .code {
+    line-height: 1.66;
+    margin-top: 14px;
+  }
+  .bloc p {
+    margin-top: 16px;
+  }
+  .bloc small {
+    margin-top: 14px;
+  }
+}
+@media (max-height: 640px) and (min-aspect-ratio: 115/100) {
+  .droite small {
+    display: none;
+  }
+}
+/* Téléphone couché */
+@media (max-height: 520px) and (min-aspect-ratio: 115/100) {
+  .haut {
+    padding-block: 4px;
+  }
+  .haut nav,
+  .haut::before {
+    display: none;
+  }
+  .bloc h2 {
+    font-size: clamp(22px, 3.2vw, 32px);
+  }
+  .bloc p,
+  .dit p {
+    font-size: 15px;
+    margin-top: 8px;
+    line-height: 1.38;
+  }
+  .bloc small,
+  .long {
+    display: none;
+  }
+  .dit .fort {
+    font-size: 18px;
+    margin: 0 0 4px;
+  }
+  .actions {
+    margin-top: 12px;
+  }
+  .bouton {
+    min-height: 44px;
+    font-size: 15px;
+    padding: 0 18px;
+  }
+  .code {
+    font-size: 13px;
+    line-height: 1.62;
+    margin-top: 10px;
+    padding: 8px 14px;
+    border-radius: 16px;
+  }
+  .champ input,
+  .champ .bouton,
+  .champ .retour {
+    height: 44px;
+    min-height: 44px;
+  }
+  .champ .retour {
+    width: 44px;
+  }
+  .champ .mot {
+    line-height: 44px;
+  }
+  .droite > div {
+    max-width: min(100%, 130vh);
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 115/100) and (max-width: 860px) {
+  .suite {
+    display: block;
+    padding-left: 7ch;
+  }
+}
+@media (max-width: 600px) and (min-aspect-ratio: 115/100) {
+  .code {
+    overflow-x: auto;
+  }
+}
+@media (max-height: 390px) and (min-aspect-ratio: 115/100) {
+  .dit p:not(.fort),
+  [data-m="videos"] p {
+    display: none;
+  }
+}
+
+/* Sans animation ou sans 3D : les mêmes morceaux, posés l'un sous l'autre */
+.pose .voyage {
+  height: auto;
+}
+.pose .scene {
+  position: relative;
+  height: auto;
+  overflow: visible;
+}
+.pose #monde,
+.pose .depart,
+.pose .ombre,
+.pose .voile,
+.pose .ancre {
+  display: none !important;
+}
+.pose .haut .moi {
+  opacity: 1;
+  visibility: visible;
+}
+.pose .haut {
+  position: absolute;
+}
+.pose .bloc {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  padding: clamp(46px, 9vh, 100px) var(--m);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 36px clamp(36px, 6vw, 110px);
+  align-items: center;
+  text-align: left;
+}
+.pose .bloc > div {
+  transform: none;
+}
+.pose .plat {
+  z-index: 1;
+  position: absolute;
+  height: 100vh;
+  height: 100svh;
+  display: block !important;
+  visibility: visible !important;
+  inset: 0 0 auto;
+}
+.pose .hero {
+  height: 100vh;
+  height: 100svh;
+  display: block;
+  padding: 0;
+  background:
+    linear-gradient(rgba(7, 8, 11, 0.66), transparent 17%),
+    linear-gradient(90deg, #07080b 26%, rgba(7, 8, 11, 0.62) 58%, rgba(7, 8, 11, 0.08) 82%),
+    var(--photo) right top/auto 100% no-repeat,
+    var(--photo2) right 56.2vh top/auto 100% no-repeat,
+    #07080b;
+}
+@media (max-aspect-ratio: 85/100) {
+  .pose .hero {
+    background:
+      linear-gradient(rgba(7, 8, 11, 0.5), rgba(7, 8, 11, 0.12) 34%, rgba(7, 8, 11, 0.92) 78%),
+      var(--photo) 50% 0 / auto 120%;
+  }
+}
+.pose .fixe {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 560px;
+  justify-self: center;
+  border-radius: 24px;
+}
+.pose .fixe.haute {
+  max-width: 300px;
+  aspect-ratio: 9/16;
+  object-fit: cover;
+}
+.pose .six {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 520px;
+  justify-self: center;
+}
+.pose .six img {
+  width: 100%;
+  aspect-ratio: 9/16;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+.pose .fin-bloc {
+  display: block;
+  height: min(92vh, 820px);
+  background: var(--ac);
+  padding: 0;
+}
+.pose .fin-bloc canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 0;
+}
+.pose .champ {
+  position: absolute;
+  left: var(--m);
+  right: var(--m);
+  bottom: 24px;
+}

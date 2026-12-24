@@ -1,0 +1,45 @@
+---
+// Le nom, dessiné à plat dès le premier affichage. scene.js relit ses tracés pour fabriquer les lettres en verre, qui viennent prendre sa place.
+// nom.json : pour chaque mot, chaque lettre, ses contours en dix-millièmes de la taille des lettres (Mona Sans, graisse 800, largeur 125, coins arrondis)
+import mots from "../data/nom.json";
+import script from "../scripts/accueil/nom-a-plat.js?raw";
+
+// un contour : son premier point, puis chaque pas jusqu'au suivant
+const trace = (contours: number[][]) =>
+  contours
+    .map((p) => {
+      const pas = p.slice(2).map((v, i) => v - p[i]);
+      return `M${p[0]} ${p[1]}l${pas.map((v, i) => (i && v >= 0 ? " " : "") + v).join("")}z`;
+    })
+    .join("");
+const axe = (points: number[], k: number) => points.filter((_, i) => i % 2 === k);
+const etendue = (v: number[]) => [Math.min(...v), Math.max(...v)];
+const [x0, x1] = etendue(axe(mots.flat(2).flat(), 0)),
+  [y0, y1] = etendue(axe(mots.flat(2).flat(), 1));
+const bornes = etendue(axe(mots[0].flat(1).flat(), 0)).map((v) => v / 1e4);
+const perle = ["#e2ebe9", "#efe8de", "#f6e8cc", "#f5dcc3"];
+---
+
+<div class="plat" id="plat" data-bornes={bornes.join(" ")} aria-hidden="true">
+  <svg>
+    <linearGradient
+      id="perle"
+      gradientUnits="userSpaceOnUse"
+      x1="0"
+      y1="0"
+      x2="1"
+      y2=".22"
+      gradientTransform={`matrix(${x1 - x0} 0 0 ${y1 - y0} ${x0} ${y0})`}
+    >
+      {perle.map((c, i) => (
+        <stop offset={i / 3} stop-color={c} />
+      ))}
+    </linearGradient>
+    <g fill="url(#perle)">
+      {mots.flat().map((l) => (
+        <path d={trace(l)} />
+      ))}
+    </g>
+  </svg>
+</div>
+<script is:inline set:html={script} />
