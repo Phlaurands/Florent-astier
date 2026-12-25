@@ -148,7 +148,7 @@ export function fabriqueTableau(rendu, tactile, { gens, imgs, photos, gagne }) {
     plateau.material.uniforms.ray.value.set(46, 6);
     lame.scale.set(P.L, 300, 1);
     kF = document.createElement("canvas");
-    const r = tactile ? 1 : 1.5;
+    const r = 1.5;
     kF.width = P.L * r;
     kF.height = P.H * r;
     kF.getContext("2d").scale(r, r);
@@ -179,7 +179,7 @@ export function fabriqueTableau(rendu, tactile, { gens, imgs, photos, gagne }) {
     const u = borne((t - RELEVE[0]) / (RELEVE[1] - RELEVE[0])),
       nuit = lisse((t - 0.1) / 0.45) * plat,
       matin = lisse((t - RELEVE[1] + 0.35) / 0.95),
-      n = Math.min(3, Math.floor(u * 3.4));
+      n = P.noms ? Math.min(3, Math.floor(u * 3.4)) : 3; // sans les noms des plateformes, rien ne se coche : le planning n'est dessiné qu'une fois
     if (vu !== n) {
       vu = n;
       const c = kF.getContext("2d");
