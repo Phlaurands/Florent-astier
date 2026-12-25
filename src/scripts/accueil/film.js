@@ -556,7 +556,7 @@ export function fabriqueFilm(rendu, tactile) {
 }
 
 // Le cadre du film dans la page : le décor reste dedans, les objets ont le droit d'en sortir. « trou » : le rond par lequel l'affiche de la fin arrive
-export const matFilm = (film, prem) =>
+export const matFilm = (film, prem, fine) =>
   new THREE.ShaderMaterial({
     ...prem,
     uniforms: {
@@ -573,7 +573,7 @@ export const matFilm = (film, prem) =>
     },
     vertexShader: `uniform float asp; varying vec2 q; void main(){ q=position.xy*(vec2(asp,1.)+${(2 * MARGE_F).toFixed(3)}); gl_Position=projectionMatrix*modelViewMatrix*vec4(q,0.,1.); }`,
     fragmentShader: `varying vec2 q; uniform sampler2D m; uniform float asp,coin,a,trou,aspF,zF; uniform vec2 uSort; uniform vec3 uFond; void main(){ vec2 T=vec2(aspF,1.)+${(2 * MARGE_F).toFixed(3)}, b=abs(q)-vec2(asp*.5,.5)+coin, u=q*zF/T+.5; float d=length(max(b,0.))+min(max(b.x,b.y),0.)-coin, w=fwidth(d)*.8, dans=1.-smoothstep(-w,w,d);
-    vec2 dx=dFdx(u)*.25, dy=dFdy(u)*.25; vec4 o=(texture2D(m,u+dx+dy,-1.)+texture2D(m,u-dx-dy,-1.)+texture2D(m,u+dx-dy,-1.)+texture2D(m,u-dx+dy,-1.))*.25; vec2 e=min(u,1.-u)*T, g=(q-vec2(-.08,.14))/vec2(max(asp,.8),1.); float dehors=(1.-dans)*smoothstep(0.,.05,min(e.x,e.y))*mix(uSort.y,uSort.x,smoothstep(-.5-w,-.5+w,q.y)); vec3 f=min(uFond*(1.07-.34*dot(g,g)),1.);
+    ${fine ? "vec2 dx=dFdx(u)*.25, dy=dFdy(u)*.25; vec4 o=(texture2D(m,u+dx+dy,-1.)+texture2D(m,u-dx-dy,-1.)+texture2D(m,u+dx-dy,-1.)+texture2D(m,u-dx+dy,-1.))*.25;" : "vec4 o=texture2D(m,u);"} vec2 e=min(u,1.-u)*T, g=(q-vec2(-.08,.14))/vec2(max(asp,.8),1.); float dehors=(1.-dans)*smoothstep(0.,.05,min(e.x,e.y))*mix(uSort.y,uSort.x,smoothstep(-.5-w,-.5+w,q.y)); vec3 f=min(uFond*(1.07-.34*dot(g,g)),1.);
     vec4 c=vec4(f*(1.-o.a)+o.rgb,1.)*dans+o*dehors; if(trou>0.){ float t=length(q), v=fwidth(t); c*=smoothstep(trou-v,trou+v,t); } gl_FragColor=c*a; }`,
   });
 

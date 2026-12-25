@@ -22,6 +22,7 @@ import {
 import { DUREE_FILM, fabriqueFilm, filmFixe, matFilm, planDe, PLANS } from "./film.js";
 import { cadrerObjet, ENVOL, EPAIS, fabriqueTableau, PERCE } from "./tableau.js";
 import { contact } from "./contact.js";
+import { fabriqueFinesse } from "./finesse.js";
 
 const { empile, bornes: NOM, mesure: mesureNom, pose: poseNom } = window.nomAPlat;
 const charge = (s) =>
@@ -228,7 +229,7 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// L'image la plus courte vue pendant le chargement. Un téléphone en économie d'énergie s'arrête à 30 images par seconde : ce n'est pas de la lenteur, la scène garde toute sa finesse
+// L'image la plus courte vue pendant le chargement. Un téléphone en économie d'énergie s'arrête à 30 images par seconde : ce n'est pas de la lenteur
 let courte = 1;
 if (!calme) {
   let avant = 0;
@@ -390,7 +391,7 @@ const effets =
 if (!calme)
   try {
     await trois;
-    rendu = new THREE.WebGLRenderer({ canvas: $("#monde"), antialias: true, powerPreference: "high-performance" });
+    rendu = new THREE.WebGLRenderer({ canvas: $("#monde"), antialias: !tactile, powerPreference: "high-performance" });
   } catch (e) {
     rendu = null;
   }
@@ -428,6 +429,7 @@ async function monde() {
     net = cible(),
     vue = cible(),
     dos = cible({ depthBuffer: true, type: THREE.HalfFloatType, samples: 4 }),
+    nomV = tactile ? cible({ depthBuffer: true, samples: 4 }) : null, // sur téléphone, le nom en verre est calculé à part : la toile garde la finesse de l'écran, le verre celle que l'appareil tient
     f1 = cible(),
     f2 = cible(),
     FOND = new THREE.Color("#07080b");
@@ -572,8 +574,6 @@ async function monde() {
     const p = maille(matFeuille(t, k.height, L / H));
     return { p, u: p.material.uniforms, c, t, L, H };
   };
-  const RF = tactile ? 0.8 : 1;
-
   // le mur, le fil, l'équipe
   const mur = Object.entries(COLONNES).flatMap(([i, l]) => l.map((k, j) => ({ ...photo(k, tactile ? 20 : 28), i: +i, j, n: l.length })));
   const fils = FIL.map(([k, , sort]) => {
@@ -591,17 +591,17 @@ async function monde() {
     teinte,
     foc: 1,
     sur: 0,
-    f: feuille(OL, OH, tactile ? 0.42 : 0.5),
+    f: feuille(OL, OH, 0.5),
   }));
   gens.forEach((o) => (o.f.u.coin.value = 0.045));
-  const bul = { ...feuille(760, 320, RF), v: 0, texte: "" },
-    surv = feuille(OL, OH, RF * 0.9);
+  const bul = { ...feuille(760, 320, 1), v: 0, texte: "" },
+    surv = feuille(OL, OH, 0.9);
   // l'outil : le planning en vraie 3D, l'étiquette de la vidéo qui perce, et le récap qui s'écrit tout seul
   let PO = plansOutil(false),
     pan = null;
   const tab = fabriqueTableau(rendu, tactile, { gens: EQUIPE, gagne: GAGNE, imgs: vignettes, photos: () => EQUIPE.map(([k]) => im[k]) }),
-    vitrineT = maille(matFeuille(tab.rt.texture, 900, 1, true)),
-    etiq = feuille(420, 150, RF * 1.2),
+    vitrineT = maille(matFeuille(tab.rt.texture, 900, 1, !tactile)),
+    etiq = feuille(420, 150, tactile ? 1.35 : 1.2),
     camT = cam.clone();
   etiquette(etiq.c, 420, 150);
   etiq.t.needsUpdate = true;
@@ -615,12 +615,12 @@ async function monde() {
     RC.c = tel || W < 1250;
     RC.L = RC.c ? 560 : 600;
     RC.H = RC.c ? 146 : 228;
-    pan = feuille(RC.L + 2 * MG_P, RC.H + 2 * MG_P, RF * 1.1);
+    pan = feuille(RC.L + 2 * MG_P, RC.H + 2 * MG_P, tactile ? 1.45 : 1.1);
   }
   // la vidéo en code, puis l'affiche plein écran, qui arrive par un rond
   film = fabriqueFilm(rendu, tactile);
   film.regle(valeurs());
-  const pF = maille(matFilm(film, PREM)),
+  const pF = maille(matFilm(film, PREM, !tactile)),
     AF = [1, 0.8].map((q) => {
       const k = document.createElement("canvas");
       return { k, c: k.getContext("2d"), t: null, q, part: q };
@@ -868,6 +868,8 @@ async function monde() {
       float o=(1.-uVo.x*(1.-smoothstep(.3,.8,v.x)))*(1.-uVo.y*(1.-smoothstep(uBas.x,uBas.y,v.y)))*(1.-uVo.z*smoothstep(uHaut.x,uHaut.y,v.y)); c=mix(uFond,c,o); gl_FragColor=vec4(c+(al(gl_FragCoord.xy)-.5)/170.,1.); }`,
     U,
   );
+  const qNom = nomV && quad(`uniform sampler2D m; void main(){ gl_FragColor=texture2D(m,v); }`, { m: { value: nomV.texture } });
+  if (qNom) Object.assign(qNom.material, PREM);
   const passe = (q, c) => {
     rendu.setRenderTarget(c);
     plein.children.length = 0;
@@ -937,8 +939,6 @@ async function monde() {
     tel,
     UH,
     MG,
-    qual = 1,
-    moy = 0.016,
     nette = 3,
     BB,
     FC,
@@ -952,8 +952,34 @@ async function monde() {
     zone,
     MU;
   const reste = (n) => Hv - 24 - blocs[n].querySelector(":scope>div").offsetHeight - 22;
-  const fin0 = () => Math.min(devicePixelRatio || 1, tactile ? 1.7 : 1.75),
-    plusFin = () => (tactile || qual < 1 ? 1 : borne(1.5 / fin0(), 1, 1.5)); // les objets en 3D sont calculés plus finement que l'écran, tant que l'ordinateur suit
+  const finesse = fabriqueFinesse(tactile),
+    plusFin = () => (tactile || finesse.perdu ? 1 : borne(1.5 / finesse.fine, 1, 1.5)), // les objets en 3D sont calculés plus finement que l'écran, tant que l'ordinateur suit
+    flous = [...mur, ...fils, ...gens, P2].map((o) => [o.u.nb, o.u.nb.value]);
+  // la toile et les scènes, à la finesse du moment
+  function surfaces() {
+    const b = rendu.domElement.getBoundingClientRect(),
+      points = (l, k) => Math.max(1, Math.round(l * k)),
+      t = tactile ? finesse.toile : finesse.fine,
+      k = rendu.domElement,
+      w = points(b.width, finesse.fine),
+      h = points(b.height, finesse.fine);
+    if (k.width !== points(b.width, t) || k.height !== points(b.height, t)) rendu.setSize(points(b.width, t), points(b.height, t), false);
+    U.uRes.value.set(w, h);
+    for (const c of [net, vue, nomV]) c?.setSize(w, h);
+    dos.setSize(tactile ? w >> 1 : w, tactile ? h >> 1 : h);
+    // la lueur ne dépend pas de la finesse : elle garde sa taille
+    const l = tactile ? Math.min(devicePixelRatio || 1, 1.7) : finesse.fine;
+    for (const f of [f1, f2]) f.setSize(Math.max(8, points(b.width, l) >> 4), Math.max(8, points(b.height, l) >> 4));
+    // la vitre du planning : sur téléphone, un point calculé tombe pile sur un point de l'écran
+    RT.pw = Math.round(tactile ? (RT.L * w) / W : RT.L * finesse.fine * plusFin());
+    RT.ph = Math.round(tactile ? (RT.H * h) / H : RT.H * finesse.fine * plusFin());
+    RT.w = tactile ? (RT.pw * W) / w : RT.L;
+    RT.h = tactile ? (RT.ph * H) / h : RT.H;
+    camT.aspect = W / H;
+    camT.setViewOffset(W, H, 0, 0, RT.w, RT.h);
+    // ordinateur lent : des flous plus simples
+    for (const [n, v] of flous) n.value = Math.max(12, v * 0.7 ** finesse.perdu);
+  }
   function cadre() {
     W = scene.clientWidth;
     H = scene.clientHeight;
@@ -962,16 +988,6 @@ async function monde() {
     m = parseFloat(getComputedStyle($(".haut")).paddingLeft);
     UH = (voyage.offsetHeight - H) / M.fin;
     const haut = tel ? 62 : H < 520 ? 50 : 76;
-    const dpr = fin0() * qual;
-    rendu.setPixelRatio(dpr);
-    rendu.setSize(W, H, false);
-    const w = Math.round(W * dpr),
-      h = Math.round(H * dpr);
-    U.uRes.value.set(w, h);
-    net.setSize(w, h);
-    vue.setSize(w, h);
-    dos.setSize(tactile ? w >> 1 : w, tactile ? h >> 1 : h);
-    for (const f of [f1, f2]) f.setSize(Math.max(8, w >> 4), Math.max(8, h >> 4));
     for (const c of [cam, camV]) {
       c.aspect = W / H;
       c.updateProjectionMatrix();
@@ -1023,16 +1039,15 @@ async function monde() {
           [-1, 1],
         ].map(([a, b]) => [(a * PO.L) / 2, (b * PO.H) / 2, 0]),
         r = tel ? [4, haut + 20, W - 4, yT - 56] : [m * 0.55, haut + 36, W * 0.5, H - Math.max(70, H * 0.1)];
-      RT = tel ? { w: W, h: Math.min(H, Math.round(yT + 60)) } : { w: Math.round(W * 0.56), h: H };
+      RT = tel ? { L: W, H: Math.min(H, Math.round(yT + 60)) } : { L: Math.round(W * 0.56), H };
+      finesse.ecran(W, H, devicePixelRatio || 1);
+      surfaces();
       TB = {
         plat: cadrerObjet(poseA, ecranDe, coins, tel ? r : [m, haut + 20, W * 0.485, H - 40], -0.06, tel ? 0 : 0.14, 0),
         pench: cadrerObjet(poseA, ecranDe, [...coins, [e.x, e.y + PO.ch / 2, PERCE + (tel ? 90 : 75)]], r, ...PENCHE),
         r,
         yT,
       };
-      camT.aspect = W / H;
-      camT.setViewOffset(W, H, 0, 0, RT.w, RT.h);
-      camT.updateProjectionMatrix();
       // le récap se pose contre le bord du planning couché, dans le coin que la perspective laisse libre
       const po = poseA(TB.pench.x, TB.pench.y, TB.pench.h, ...PENCHE),
         [ax, ay] = ecranDe(po, [-PO.L / 2, -PO.H / 2, -EPAIS / 2]),
@@ -1072,11 +1087,13 @@ async function monde() {
       bas = H - Hv + parseFloat(getComputedStyle(blocs.fin).bottom) - (tel ? H - Hv : 0) + r + (tel ? 14 : borne(H * 0.03, 12, 26));
     zone = { x: tel ? 14 : m, y: y0, L: W - 2 * (tel ? 14 : m), H: H - y0 - bas };
     MG = Math.ceil(H * 0.075);
-    // deux dessins : pleine finesse une fois posée, allégé pendant qu'elle s'ouvre
+    // deux dessins : pleine finesse une fois posée, allégé pendant qu'elle s'ouvre. Sur téléphone, elle est plus fine encore tant que l'appareil suit
+    const plus = tactile ? Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / ((W + 2 * MG) * (H + 2 * MG)))) : 0;
     for (const o of AF) {
       o.q = Math.min(devicePixelRatio || 1, 1.5, 2000 / W) * o.part;
-      o.k.width = Math.ceil((W + 2 * MG) * o.q);
-      o.k.height = Math.ceil((H + 2 * MG) * o.q);
+      o.fin = o.part < 1 ? o.q : Math.max(o.q, plus);
+      o.k.width = Math.ceil((W + 2 * MG) * o.fin);
+      o.k.height = Math.ceil((H + 2 * MG) * o.fin);
       o.t?.dispose();
       o.t = new THREE.CanvasTexture(o.k);
       o.t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -1125,7 +1142,12 @@ async function monde() {
     avant = performance.now(),
     T = 0,
     visible = true,
-    montre = false;
+    montre = false,
+    sVu = s,
+    yVu = -1,
+    tVu = 0,
+    allure = 0, // la vitesse du défilement, en écrans par seconde
+    regarde = 0; // depuis combien de temps on regarde, sans défiler vite
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(scene);
   const pas = { p: 0, but: 0, t: 0 },
     fil = { p: 0, but: 0, libre: false, ph: 0, t: 0, foc: 1, pop: 0, cran: 0 },
@@ -1237,25 +1259,26 @@ async function monde() {
     if (!attendues.size) tab.monter(PO); // les vidéos du planning, une fois qu'elles sont toutes là
   }
 
-  function image() {
+  function image(t0) {
     requestAnimationFrame(image);
+    // un écran à 120 images par seconde : quand on regarde sans défiler, une sur deux suffit
+    if (tactile && regarde > 0.2 && t0 - tVu < 10.5 && scrollY === yVu) return;
+    tVu = t0;
+    yVu = scrollY;
     const now = performance.now(),
       vrai = Math.max(0, (now - avant) / 1000),
       dt = Math.min(0.1, vrai);
     avant = now;
     if (!visible && T > 1) return;
     T += vrai > 1.5 ? 0.016 : vrai;
-    moy += (Math.min(0.2, vrai) - moy) * 0.06;
-    // ordinateur lent : des flous plus simples d'abord, et l'image ne descend jamais au point de rendre les mots illisibles
-    if (T > 2.5 && moy > Math.max(0.03, courte * 1.3) && fin0() * (qual - 0.15) > 0.69) {
-      qual -= 0.15;
-      moy = 0.018;
-      for (const o of [...mur, ...fils, ...gens, P2]) o.u.nb.value = Math.max(12, o.u.nb.value * 0.7);
-      cadre();
-    }
     const but = Math.max(0, -voyage.getBoundingClientRect().top / UH);
     s += (but - s) * (1 - Math.exp(-dt * SUIT));
     if (Math.abs(but - s) < 0.0005) s = but;
+    if (vrai) allure += (Math.abs(s - sVu) / vrai - allure) * (1 - Math.exp(-vrai * 15));
+    sVu = s;
+    regarde = allure > 0.35 ? 0 : regarde + vrai;
+    const lieu = regarde > 0.15 && Object.keys(VU).find((n) => s >= VU[n][0] && s < VU[n][1]);
+    if (T > (tactile ? 1.6 : 2.5) && finesse.image(vrai, lieu, courte)) surfaces();
     finirPassage(but, vrai);
     recoit(dt);
     souris.cx += (souris.x - souris.cx) * (1 - Math.exp(-dt * 5));
@@ -1607,18 +1630,17 @@ async function monde() {
     if (ra > 0 && av < 0.78) {
       const t = outil.t,
         v = 1 - lisse((av - 0.1) / 0.66), // il reste là pendant que la vidéo se retourne : jamais d'écran vide
-        dp = rendu.getPixelRatio() * plusFin(),
         EP = PO.H + 2 * MG_P,
         u = vitrineT.material.uniforms;
       camT.position.set(cx * 0.05, cy * 0.035, 0);
       camT.updateMatrixWorld();
-      tab.image(camT, T0.a, t, { plat: T0.plat, sans: ra < 1, w: Math.round(RT.w * dp), h: Math.round(RT.h * dp) });
+      tab.image(camT, T0.a, t, { plat: T0.plat, sans: ra < 1, w: RT.pw, h: RT.ph });
       {
         const po = poseA(RT.w / 2, RT.h / 2, RT.h);
         po.P.add(camT.position);
         met(vitrineT, po, 34);
         u.asp.value = RT.w / RT.h;
-        u.h.value = RT.h * dp;
+        u.h.value = RT.ph;
         u.a.value = borne(T0.k1 * 1.6) * v;
         u.r.value = net0(Math.max(0.03 * (1 - T0.k1), 0.04 * av));
       }
@@ -1688,7 +1710,7 @@ async function monde() {
       if (rond < 1.34) {
         const f = film.image(tv, {
             a: FM.a,
-            px: Math.min(1280, FM.h * rendu.getPixelRatio() * (so > 0 ? 1 : plusFin())),
+            px: Math.min(1280, FM.h * finesse.fine * (so > 0 ? 1 : plusFin())),
             sx: cx,
             sy: cy - dV * 1.1,
             dt,
@@ -1722,7 +1744,9 @@ async function monde() {
         // l'affiche arrive par un rond qui s'ouvre dans le film
         const u = P2.u,
           vite = so < 0.985,
-          { k: kV, c: cV, t: tV, q } = AF[vite ? 1 : 0],
+          dessin = AF[vite ? 1 : 0],
+          { k: kV, c: cV, t: tV } = dessin,
+          q = finesse.fine > 1.75 ? dessin.fin : dessin.q,
           cw = Math.min(kV.width, w * q),
           ch = Math.min(kV.height, h * q);
         u.m.value = tV;
@@ -1832,7 +1856,12 @@ async function monde() {
     rendu.setRenderTarget(null);
     rendu.clear();
     passe(qTout, null);
-    if (nom) {
+    if (nom && nomV) {
+      rendu.setRenderTarget(nomV);
+      rendu.clear();
+      rendu.render(verre, camV);
+      passe(qNom, null);
+    } else if (nom) {
       rendu.clearDepth();
       rendu.render(verre, camV);
     }
@@ -1898,6 +1927,7 @@ async function monde() {
     os.add(new THREE.Mesh(lettres[0].geometry, matDos));
     const qs = new THREE.Scene();
     qs.add(qLueur.clone(), qTout.clone());
+    if (qNom) qs.add(qNom.clone());
     const prets = Promise.all([
       rendu.compileAsync(sc, cam),
       rendu.compileAsync(verre, camV),
@@ -1948,12 +1978,11 @@ async function monde() {
     await effets;
     // une première fois à blanc : chaque objet est dessiné, hors de vue
     camT.updateMatrixWorld();
-    const dp = rendu.getPixelRatio() * plusFin(),
-      px = Math.min(1280, FM.h * dp);
+    const px = Math.min(1280, FM.h * finesse.fine * plusFin());
     tab.image(camT, poseA(TB.pench.x, TB.pench.y, TB.pench.h, ...PENCHE), 1.7, {
       plat: 1,
-      w: Math.round(RT.w * dp),
-      h: Math.round(RT.h * dp),
+      w: RT.pw,
+      h: RT.ph,
     });
     await tic();
     for (const t of [1.6, PLANS[0] + 2.6, PLANS[0] + PLANS[1] + 0.8]) {
